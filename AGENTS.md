@@ -47,7 +47,8 @@ pnpm build                            # builds all packages
 pnpm verify                           # build, typecheck, and test all packages
 ```
 
-Node **>= 22**. Package manager: **pnpm** (see root `packageManager`).
+Develop on Node **22** (`.nvmrc`); published packages support Node **>= 18**
+(`engines`), proven by `pnpm smoke:runtime` in CI on 18, 20, 22 and 24. Package manager: **pnpm** (see root `packageManager`).
 
 ### Consume from a sibling checkout (before npm publish)
 

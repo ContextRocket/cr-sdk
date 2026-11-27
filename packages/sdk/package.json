@@ -1,6 +1,6 @@
 {
   "name": "@contextrocket/sdk",
-  "version": "1.0.0",
+  "version": "0.2.0",
   "browserArtifactVersion": "1.0.0",
   "description": "ContextRocket browser SDK (A2A client + createCRClient)",
   "type": "module",
@@ -68,6 +68,6 @@
     "vitest": "^5.0.5"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=18"
   }
 }

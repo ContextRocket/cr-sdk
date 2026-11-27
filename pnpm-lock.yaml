@@ -8,6 +8,8 @@ importers:
 
   .: {}
 
+  packages/cli: {}
+
   packages/embed-chat:
     devDependencies:
       '@contextrocket/sdk':

@@ -11,6 +11,7 @@ on:
           - sdk
           - embed-chat
           - site-publisher
+          - cli
 
 permissions:
   contents: read
@@ -46,6 +47,7 @@ jobs:
             sdk) package_path=packages/sdk ;;
             embed-chat) package_path=packages/embed-chat ;;
             site-publisher) package_path=packages/site-publisher ;;
+            cli) package_path=packages/cli ;;
             *) echo "Unsupported package selection" >&2; exit 2 ;;
           esac
           cd "$package_path"
