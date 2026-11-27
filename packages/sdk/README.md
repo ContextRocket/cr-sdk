@@ -321,3 +321,19 @@ re-running these SDK tests.
 ## License
 
 MIT
+
+## Site consent
+
+Import `@contextrocket/sdk/site-consent` to use the four consent categories
+with a site-owned renderer. Use `consentPreferencesForChoice` for Accept all
+and Reject all, `emptyConsentPreferences` for the initial settings, and
+`isConsentPreferences` to validate preferences received from a consent service.
+Use `consentGranted` before loading an optional integration.
+
+These functions work without a browser and leave storage to the caller.
+Choose the site's consent service or use the starter browser adapter.
+`cr-starter` and its forks can select `dock`, `bar`, `card`, or `terminal`
+with `chrome.cookieBannerStyle` or `PUBLIC_COOKIE_BANNER_STYLE`.
+All four styles use the same SDK browser behavior for choosing, saving,
+and reopening preferences. Keep markup, styles, and localized copy in the
+site.

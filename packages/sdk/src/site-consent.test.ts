@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CONSENT_CHANGE_EVENT,
   CONSENT_STORAGE_KEY,
+  consentGranted,
+  consentPreferencesForChoice,
+  isConsentPreferences,
   emptyConsentPreferences,
   readConsentPreferences,
   saveConsentPreferences,
@@ -9,6 +12,27 @@ import {
 
 describe("site consent contract", () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  it("gates integrations on explicit category choices", () => {
+    expect(consentGranted("necessary", null, true)).toBe(true);
+    expect(consentGranted("analytics", null, true)).toBe(false);
+    expect(
+      consentGranted("marketing", consentPreferencesForChoice("accept"), true),
+    ).toBe(true);
+    expect(
+      consentGranted(undefined, consentPreferencesForChoice("deny"), true),
+    ).toBe(false);
+    const analyticsOnly = { ...emptyConsentPreferences(), analytics: true };
+    expect(consentGranted(undefined, analyticsOnly, true)).toBe(true);
+    expect(consentGranted("marketing", analyticsOnly, true)).toBe(false);
+  });
+
+  it("rejects incomplete or non-boolean category values from a consent service", () => {
+    const preferences = consentPreferencesForChoice("accept");
+    expect(isConsentPreferences(preferences)).toBe(true);
+    expect(isConsentPreferences({ ...preferences, analytics: "yes" })).toBe(false);
+    expect(isConsentPreferences({ necessary: true })).toBe(false);
+  });
 
   it("returns no choice when storage has no saved value", () => {
     vi.stubGlobal("localStorage", { getItem: () => null });

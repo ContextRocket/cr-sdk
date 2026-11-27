@@ -1,10 +1,14 @@
-/** Shared browser consent state and the DOM behavior for the starter banner. */
+/** Shared consent choices and the default starter browser adapter. */
+
+export const OPTIONAL_CONSENT_CATEGORIES = [
+  "functional",
+  "analytics",
+  "marketing",
+] as const;
 
 export type ConsentCategory =
   | "necessary"
-  | "functional"
-  | "analytics"
-  | "marketing";
+  | (typeof OPTIONAL_CONSENT_CATEGORIES)[number];
 
 export interface ConsentPreferences {
   necessary: true;
@@ -19,13 +23,45 @@ export const CONSENT_CHANGE_EVENT = "cr:consent-change";
 export const OPEN_SETTINGS_EVENT = "cr:open-cookie-settings";
 export const CONSENT_STORAGE_KEY = "cr_cookie_consent";
 
-export function emptyConsentPreferences(): ConsentPreferences {
+/** Apply an explicit accept-all or reject-all choice without touching storage. */
+export function consentPreferencesForChoice(
+  choice: Exclude<ConsentChoice, "custom">,
+): ConsentPreferences {
+  const allowed = choice === "accept";
   return {
     necessary: true,
-    functional: false,
-    analytics: false,
-    marketing: false,
+    functional: allowed,
+    analytics: allowed,
+    marketing: allowed,
   };
+}
+
+export function emptyConsentPreferences(): ConsentPreferences {
+  return consentPreferencesForChoice("deny");
+}
+
+/** Validate preferences received from a consent service or external adapter. */
+export function isConsentPreferences(
+  value: unknown,
+): value is ConsentPreferences {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const preferences = value as Record<string, unknown>;
+  return (
+    preferences.necessary === true &&
+    OPTIONAL_CONSENT_CATEGORIES.every(
+      (key) => typeof preferences[key] === "boolean",
+    )
+  );
+}
+
+/** Keep optional integrations off until their category is allowed. */
+export function consentGranted(
+  category: ConsentCategory | undefined,
+  preferences: ConsentPreferences | null,
+  consentManaged: boolean,
+): boolean {
+  if (!consentManaged || category === "necessary") return true;
+  return preferences?.[category ?? "analytics"] === true;
 }
 
 /** Read versioned consent, migrating the original all-or-nothing choice. */
@@ -41,13 +77,9 @@ export function readConsentPreferences(): ConsentPreferences | null {
       };
     }
     if (stored?.version === 1 && stored.choice) {
-      const accepted = stored.choice === "accept";
-      return {
-        necessary: true,
-        functional: accepted,
-        analytics: accepted,
-        marketing: accepted,
-      };
+      return consentPreferencesForChoice(
+        stored.choice === "accept" ? "accept" : "deny",
+      );
     }
   } catch {
     // Keep the banner visible when browser storage is unavailable.
@@ -94,7 +126,7 @@ export function initializeCookieBanner(): void {
   const acceptButton = bannerElement.querySelector<HTMLButtonElement>('[data-consent="accept"]');
 
   function updateCheckboxes(preferences: ConsentPreferences): void {
-    ( ["functional", "analytics", "marketing"] as const).forEach((category) => {
+    OPTIONAL_CONSENT_CATEGORIES.forEach((category) => {
       const checkbox = bannerElement.querySelector<HTMLInputElement>(`[name="${category}"]`);
       if (checkbox) checkbox.checked = preferences[category];
     });
@@ -133,16 +165,11 @@ export function initializeCookieBanner(): void {
     finish(emptyConsentPreferences(), "deny");
   });
   acceptButton?.addEventListener("click", () => {
-    finish({
-      necessary: true,
-      functional: true,
-      analytics: true,
-      marketing: true,
-    }, "accept");
+    finish(consentPreferencesForChoice("accept"), "accept");
   });
   saveButton?.addEventListener("click", () => {
     const preferences = emptyConsentPreferences();
-    ( ["functional", "analytics", "marketing"] as const).forEach((category) => {
+    OPTIONAL_CONSENT_CATEGORIES.forEach((category) => {
       const checkbox = bannerElement.querySelector<HTMLInputElement>(`[name="${category}"]`);
       preferences[category] = checkbox?.checked === true;
     });

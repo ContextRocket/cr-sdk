@@ -72,7 +72,11 @@ export {
   CONSENT_CHANGE_EVENT,
   CONSENT_STORAGE_KEY,
   OPEN_SETTINGS_EVENT,
+  OPTIONAL_CONSENT_CATEGORIES,
+  consentGranted,
+  consentPreferencesForChoice,
   emptyConsentPreferences,
+  isConsentPreferences,
   readConsentPreferences,
   saveConsentPreferences,
 } from "./site-consent.js";

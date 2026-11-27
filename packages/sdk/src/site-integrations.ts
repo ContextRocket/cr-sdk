@@ -1,5 +1,7 @@
 import {
   CONSENT_CHANGE_EVENT,
+  consentGranted,
+  consentPreferencesForChoice,
   readConsentPreferences,
 } from "./site-consent.js";
 import type { ConsentCategory, ConsentPreferences } from "./site-consent.js";
@@ -50,15 +52,6 @@ interface PostHogStub extends Array<unknown> {
   opt_in_capturing?: () => void;
   opt_out_capturing?: () => void;
   [key: string]: unknown;
-}
-
-function consentGranted(
-  category: ConsentCategory | undefined,
-  preferences: ConsentPreferences | null,
-  consentManaged: boolean,
-): boolean {
-  if (!consentManaged || category === "necessary") return true;
-  return preferences?.[category ?? "analytics"] === true;
 }
 
 function categoryFor(integration: SiteIntegrationConfig): ConsentCategory {
@@ -277,12 +270,7 @@ export function initializeSiteIntegrations(
     ? readConsentPreferences()
     : null;
   const loaded = new Set<string>();
-  const unrestrictedPreferences: ConsentPreferences = {
-    necessary: true,
-    functional: true,
-    analytics: true,
-    marketing: true,
-  };
+  const unrestrictedPreferences = consentPreferencesForChoice("accept");
 
   const apply = () => {
     for (const [key, integration] of Object.entries(config.integrations)) {
