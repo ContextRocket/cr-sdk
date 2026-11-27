@@ -1,6 +1,6 @@
 {
   "name": "contextrocket",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Connect your AI tools to ContextRocket over MCP",
   "type": "module",
   "license": "MIT",
@@ -29,7 +29,8 @@
     "contextrocket": "./bin/contextrocket.js"
   },
   "files": [
-    "bin"
+    "bin",
+    "lib"
   ],
   "scripts": {
     "test": "node --test test/contextrocket.test.js"

@@ -14,7 +14,7 @@ if (!help.includes("ContextRocket")) throw new Error("site-publisher --help fail
 
 const mcp = execFileSync(
   process.execPath,
-  ["packages/cli/bin/contextrocket.js", "mcp", "kleos"],
+  ["packages/cli/bin/contextrocket.js", "mcp", "kleos", "--print"],
   { encoding: "utf8" },
 );
 if (!mcp.includes("/company/kleos/mcp")) throw new Error("contextrocket mcp failed");
