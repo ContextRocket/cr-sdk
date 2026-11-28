@@ -63,7 +63,7 @@ Options:
 
 The current API requires an organization machine token with admin scope. An
 org owner can obtain the existing org machine credential with
-`contextrocket credentials ensure`. Keep it in `CR_API_TOKEN`; use the same
+`cr-operator credentials ensure` (the internal operator CLI). Keep it in `CR_API_TOKEN`; use the same
 credential for publishing.
 Do not use the publishable browser website API key for this command, and never
 put an org machine token in a `PUBLIC_*` variable, frontend source, static file,

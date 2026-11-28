@@ -228,19 +228,19 @@ the ContextRocket `backend/` checkout, validate each staged artifact without
 uploading it:
 
 ```bash
-uv run --env-file ../../cr-vault/.env.prod contextrocket sites publish \
+uv run --env-file ../../cr-vault/.env.prod cr-operator sites publish \
   ../../cr-sdk/scratchpad/cdn/embeds/chat/v0.0.2 \
   --org contextrocket \
   --prefix embeds/chat/v0.0.2 \
   --dry-run
 
-uv run --env-file ../../cr-vault/.env.prod contextrocket sites publish \
+uv run --env-file ../../cr-vault/.env.prod cr-operator sites publish \
   ../../cr-sdk/scratchpad/cdn/embeds/contact-form/v0.1.2 \
   --org contextrocket \
   --prefix embeds/contact-form/v0.1.2 \
   --dry-run
 
-uv run --env-file ../../cr-vault/.env.prod contextrocket sites publish \
+uv run --env-file ../../cr-vault/.env.prod cr-operator sites publish \
   ../../cr-sdk/scratchpad/cdn/embeds/site-behaviors/v0.1.2 \
   --org contextrocket \
   --prefix embeds/site-behaviors/v0.1.2 \
