@@ -1,8 +1,8 @@
 {
   "name": "@contextrocket/embed-chat",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "browserArtifactVersion": "0.0.2",
-  "description": "ContextRocket embeddable chat widget (standalone IIFE)",
+  "description": "Chat widget for your website: visitors ask about your business and get answers from your facts, with sources.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -18,8 +18,8 @@
     "contextrocket",
     "chat-widget",
     "a2a",
-    "agent",
-    "embed"
+    "ai-context",
+    "website"
   ],
   "publishConfig": {
     "access": "public"
@@ -48,5 +48,6 @@
   },
   "engines": {
     "node": ">=18"
-  }
+  },
+  "author": "ContextRocket"
 }

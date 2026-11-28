@@ -1,4 +1,8 @@
-# `@contextrocket/site-publisher`
+# @contextrocket/site-publisher
+
+Publish a built static site to your ContextRocket Organization from Node.js or the command line.
+
+Part of [ContextRocket](https://contextrocket.com): Trusted Context for AI.
 
 Node.js and TypeScript tools for publishing a built static site to an
 organization's ContextRocket CDN.

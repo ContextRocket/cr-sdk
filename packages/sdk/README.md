@@ -1,4 +1,8 @@
-# ContextRocket browser SDK
+# @contextrocket/sdk
+
+Browser client for ContextRocket over A2A: ask about a business from its own facts and capture contact requests.
+
+Part of [ContextRocket](https://contextrocket.com): Trusted Context for AI.
 
 `@contextrocket/sdk` provides typed browser clients for ContextRocket's A2A
 agent endpoint and organization-scoped contact form submissions.
@@ -63,7 +67,7 @@ organization policy before resolving capabilities.
 
 Capability scopes are resolved by the server from the authenticated principal
 and interface; they are not caller-supplied A2A metadata or OAuth scopes. The
-organization's validated Brand Agent policy then gates each supported
+organization's access policy (Access to your context) then gates each supported
 capability. Agent Card skills describe the capabilities currently exposed to
 that caller, but the API checks policy and authorization again when handling a
 turn. Clients should treat the card as discovery, not as a grant of access. The

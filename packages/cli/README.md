@@ -1,6 +1,8 @@
 # contextrocket
 
-Connect your AI tools to your ContextRocket Organization over MCP.
+Connect your AI tools to ContextRocket over MCP, so they answer from your business facts, with sources.
+
+Part of [ContextRocket](https://contextrocket.com): Trusted Context for AI.
 
 ```bash
 npx contextrocket mcp <handle>

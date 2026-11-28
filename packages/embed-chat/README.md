@@ -1,4 +1,8 @@
-# ContextRocket embed widget
+# @contextrocket/embed-chat
+
+Chat widget for your website: visitors ask about your business and get answers from your facts, with sources.
+
+Part of [ContextRocket](https://contextrocket.com): Trusted Context for AI.
 
 Standalone, dependency-free browser widget for the public starter. It supports
 canned demo mode (the default, including static exports) and direct browser A2A

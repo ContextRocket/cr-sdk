@@ -1,8 +1,8 @@
 {
   "name": "@contextrocket/sdk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "browserArtifactVersion": "1.0.0",
-  "description": "ContextRocket browser SDK (A2A client + createCRClient)",
+  "description": "Browser client for ContextRocket over A2A: ask about a business from its own facts and capture contact requests.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -18,8 +18,9 @@
     "contextrocket",
     "a2a",
     "agent",
-    "browser-sdk",
-    "contact-form"
+    "ai-context",
+    "business-facts",
+    "browser"
   ],
   "publishConfig": {
     "access": "public"
@@ -69,5 +70,6 @@
   },
   "engines": {
     "node": ">=18"
-  }
+  },
+  "author": "ContextRocket"
 }

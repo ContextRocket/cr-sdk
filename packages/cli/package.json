@@ -1,7 +1,7 @@
 {
   "name": "contextrocket",
-  "version": "0.2.0",
-  "description": "Connect your AI tools to ContextRocket over MCP",
+  "version": "0.2.1",
+  "description": "Connect your AI tools to ContextRocket over MCP, so they answer from your business facts, with sources.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -17,6 +17,8 @@
     "contextrocket",
     "mcp",
     "model-context-protocol",
+    "ai-context",
+    "business-facts",
     "claude",
     "codex",
     "gemini",
@@ -37,5 +39,6 @@
   },
   "engines": {
     "node": ">=18"
-  }
+  },
+  "author": "ContextRocket"
 }
