@@ -45,6 +45,8 @@ const TRANSPORT_STATES = new Set<string>([
 ]);
 
 const A2A_PROTOCOL_VERSION = "1.0";
+// This version identifies the disclosure rendered by the widget.
+export const CHAT_DISCLOSURE_COPY_VERSION = "chat-history-org-read-v1";
 
 function demoResponseSpec(
   config: WidgetConfig,
@@ -100,6 +102,10 @@ function normalizeTaskState(value: unknown): WidgetTransportState | null {
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isA2aUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}
 
 const GENERIC_ERROR = "Something went wrong. Please try again.";
 const INTERRUPTED_ERROR =
@@ -179,7 +185,7 @@ function metadataEvent(
   state: WidgetTransportState,
   terminal: boolean,
   ...containers: unknown[]
-): WidgetTransportEvent {
+): Extract<WidgetTransportEvent, { type: "meta" }> {
   const sourceRefs = extractSourceRefs(...containers);
   const suggestions = extractSuggestions(...containers);
   const structured = extractAgentResponse(...containers);
@@ -228,8 +234,17 @@ function mapStatusUpdateEvents(
   const sessionEvents = extractSessionEvents(...containers);
 
   if (state === "completed" || state === "input-required") {
+    const metadata = extractMetadata(update);
+    const guestSessionId = metadata.sessionId;
+    const terminal = metadataEvent(state, true, ...containers);
+    if (
+      metadata.disclosureAccepted === true &&
+      isA2aUuid(guestSessionId)
+    ) {
+      terminal.guestSessionId = guestSessionId;
+    }
     return [
-      metadataEvent(state, true, ...containers),
+      terminal,
       ...sessionEvents,
       { type: "done", taskId },
     ];
@@ -295,7 +310,7 @@ function extractSessionEvents(
       (typeof metadata.thread_id === "string" && metadata.thread_id) ||
       (typeof metadata.threadId === "string" && metadata.threadId) ||
       undefined;
-    if (raw && UUID_PATTERN.test(raw)) {
+    if (isA2aUuid(raw)) {
       return [{ type: "session", threadId: raw }];
     }
   }
@@ -381,11 +396,19 @@ export async function* streamEmbedA2aSubscribe(
     parts: [{ text: request.message }],
   };
 
-  if (request.threadId && UUID_PATTERN.test(request.threadId)) {
+  if (isA2aUuid(request.threadId)) {
     messageObj.contextId = request.threadId;
   }
 
   const metadata: Record<string, unknown> = {};
+  if (request.acknowledgeChat === true) {
+    metadata.cr = {
+      chatConsent: {
+        accepted: true,
+        copyVersion: CHAT_DISCLOSURE_COPY_VERSION,
+      },
+    };
+  }
   if (config.handle) {
     metadata.handle = config.handle;
   }
@@ -401,6 +424,9 @@ export async function* streamEmbedA2aSubscribe(
     params: {
       message: messageObj,
       metadata,
+      ...(isA2aUuid(request.guestSessionId)
+        ? { sessionId: request.guestSessionId }
+        : {}),
     },
   };
 

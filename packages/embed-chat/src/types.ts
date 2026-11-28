@@ -57,6 +57,8 @@ export type WidgetTransportEvent =
       type: "meta";
       state: WidgetTransportState;
       terminal?: boolean;
+      /** Session that the server confirmed has a current acknowledgement. */
+      guestSessionId?: string;
       sourceRefs?: WidgetSourceRef[];
       suggestions?: string[];
       responseSpec?: AgentResponseSpec;
@@ -131,6 +133,10 @@ export interface WidgetSendRequest {
   messageId?: string;
   message: string;
   threadId?: string;
+  /** The server-issued guest identity, separate from the conversation ID. */
+  guestSessionId?: string;
+  /** Explicit first-use acknowledgement from the widget checkbox. */
+  acknowledgeChat?: boolean;
   /** Local demo affordance; never included in live A2A requests. */
   demoCard?: WidgetDemoCard;
 }

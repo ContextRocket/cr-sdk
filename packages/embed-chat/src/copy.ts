@@ -44,6 +44,8 @@ export const COPY = {
     stop: "Stop response",
     retry: "Try again",
     placeholder: "Ask anything…",
+    chatDisclosure:
+      "I agree to save this chat so I can continue later. Members of this organization can read it.",
     working: "Thinking…",
     submitted: "Connecting…",
     inputRequired: "A response is needed to continue.",
@@ -102,6 +104,8 @@ export const COPY = {
     stop: "Detener respuesta",
     retry: "Intentar de nuevo",
     placeholder: "Pregúntame lo que quieras…",
+    chatDisclosure:
+      "Acepto guardar este chat para retomarlo después. Los miembros de esta organización pueden leerlo.",
     working: "Pensando…",
     submitted: "Conectando…",
     inputRequired: "Se necesita una respuesta para continuar.",
@@ -160,6 +164,8 @@ export const COPY = {
     stop: "Antwort stoppen",
     retry: "Erneut versuchen",
     placeholder: "Frag mich alles…",
+    chatDisclosure:
+      "Ich stimme zu, diesen Chat zur Fortsetzung zu speichern. Mitglieder dieser Organisation können ihn lesen.",
     working: "Denkt nach…",
     submitted: "Verbindung wird hergestellt…",
     inputRequired: "Für die Fortsetzung ist eine Antwort erforderlich.",
@@ -200,7 +206,7 @@ export const COPY = {
     demoProgress: "预览 · 正在检查示例来源", demoEvidenceTitle: "示例来源", demoEvidenceExcerpt: "示例证据展示了回复如何引用来源。",
     demoEvidenceTitleTwo: "另一个来源", demoEvidenceExcerptTwo: "每张卡片都使用类型化的 JSON Render 组件。", demoQuestion: "接下来想了解哪个主题？",
     demoProposal: "示例方案展示了如何总结一个想法。", demoProposalTwo: "相关方案可以组合展示。", demoSuggestions: ["可以再详细介绍吗？", "接下来可以了解什么？", "给我看一个示例。"], open: "打开聊天", close: "关闭聊天",
-    expand: "展开聊天", collapse: "退出全屏", send: "发送", stop: "停止回复", retry: "重试", placeholder: "想问什么都可以…",
+    expand: "展开聊天", collapse: "退出全屏", send: "发送", stop: "停止回复", retry: "重试", placeholder: "想问什么都可以…", chatDisclosure: "我同意保存这段聊天以便稍后继续。此组织的成员可以阅读。",
     working: "正在思考…", submitted: "正在连接…", inputRequired: "请填写回复后继续。", canceled: "回复已停止，您可以重试。",
     interrupted: "连接在回复完成前中断，请重试。", unsupported: "此聊天暂不支持该内容，请重试。", sources: "来源",
     suggestions: "后续建议", unavailable: "此回复卡片暂不可用。", evidence: "依据", question: "问题", proposals: "方案",

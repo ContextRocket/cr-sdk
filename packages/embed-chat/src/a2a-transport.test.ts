@@ -576,6 +576,149 @@ it("delivers streamed content through the real native browser fetch port", async
   }
 }, 15000);
 
+it("binds mounted guest continuity to a server-confirmed disclosure and the selected handle", async () => {
+  const bundle = buildSync({
+    entryPoints: [fileURLToPath(new URL("./index.ts", import.meta.url))],
+    bundle: true,
+    write: false,
+    format: "iife",
+    globalName: "ContextRocketWidget",
+    platform: "browser",
+    target: "es2020",
+    loader: { ".svg": "text" },
+  }).outputFiles[0]!.text;
+  const sessionId = "abbccdde-0000-4000-8000-000000000001";
+  const contextId = "abbccdde-0000-4000-8000-000000000002";
+  const provisionalId = "abbccdde-0000-4000-8000-000000000003";
+  const website = "http://localhost:39997";
+  const browser = await chromium.launch();
+  const page = await browser.newPage();
+  page.setDefaultTimeout(5000);
+  let platformParams: { sessionId?: string; metadata?: { cr?: unknown } } | undefined;
+  const sent: {
+    params: {
+      sessionId?: string;
+      message: { contextId?: string };
+      metadata: { cr?: { chatConsent?: { accepted: boolean; copyVersion: string } } };
+    };
+  }[] = [];
+  try {
+    await page.route("**/*", async (route) => {
+      const request = route.request();
+      const url = new URL(request.url());
+      if (url.origin === website && url.pathname === "/") {
+        await route.fulfill({
+          contentType: "text/html",
+          body: `<script>${bundle}</script><contextrocket-chat data-contextrocket-mode="live" data-contextrocket-api-base="${website}" data-contextrocket-handle="acme"></contextrocket-chat>`,
+        });
+        return;
+      }
+      if (url.origin === website && url.pathname === "/company/acme/a2a") {
+        sent.push(request.postDataJSON());
+        const completion = {
+          ...COMPLETED_FRAME,
+          result: {
+            statusUpdate: {
+              ...COMPLETED_FRAME.result.statusUpdate,
+              contextId,
+              metadata: {
+                sessionId,
+                disclosureAccepted: sent.length < 3,
+              },
+            },
+          },
+        };
+        const artifact = {
+          ...FINAL_ARTIFACT_FRAME,
+          result: {
+            artifactUpdate: {
+              ...FINAL_ARTIFACT_FRAME.result.artifactUpdate,
+              metadata: { sessionId: provisionalId, disclosureAccepted: true },
+            },
+          },
+        };
+        await route.fulfill({
+          contentType: "text/event-stream",
+          body: sseBody([artifact, completion]),
+        });
+        return;
+      }
+      if (url.origin === website && url.pathname === "/a2a") {
+        platformParams = request.postDataJSON().params;
+        await route.fulfill({
+          contentType: "text/event-stream",
+          body: sseBody([FINAL_ARTIFACT_FRAME, COMPLETED_FRAME]),
+        });
+        return;
+      }
+      await route.fulfill({ status: 404, body: "Not found" });
+    });
+
+    const host = page.locator("contextrocket-chat");
+    const checkbox = host.locator(".cr-chat-disclosure input");
+    const input = host.locator(".cr-input");
+    const send = host.locator(".cr-send");
+    const open = () => host.locator(".cr-launcher").click();
+    const sendQuestion = async (question: string) => {
+      await input.fill(question);
+      await send.click();
+      await host.locator('[data-role="assistant"]').filter({ hasText: "world!" }).last().waitFor();
+      await host.locator('.cr-messages[aria-busy="false"]').waitFor();
+    };
+
+    await page.goto(website);
+    await open();
+    await checkbox.waitFor();
+    expect(await input.isDisabled()).toBe(true);
+    await host.locator("[data-suggestion]").first().click();
+    expect(sent).toHaveLength(0);
+    expect(await checkbox.isChecked()).toBe(false);
+    await checkbox.check();
+    await sendQuestion("First question");
+    expect(sent[0]?.params).toMatchObject({
+      metadata: {
+        cr: { chatConsent: { accepted: true, copyVersion: "chat-history-org-read-v1" } },
+      },
+    });
+    expect(sent[0]?.params.sessionId).toBeUndefined();
+    expect(await checkbox.isVisible()).toBe(false);
+
+    await sendQuestion("Follow-up");
+    expect(sent[1]?.params.sessionId).toBe(sessionId);
+    expect(sent[1]?.params.message.contextId).toBe(contextId);
+    expect(sent[1]?.params.metadata.cr).toBeUndefined();
+
+    await host.evaluate((widget) => widget.setAttribute("data-contextrocket-handle", "other"));
+    expect(await checkbox.isVisible()).toBe(true);
+    expect(await input.isDisabled()).toBe(true);
+    expect(await host.locator('[data-role="user"]').count()).toBe(0);
+
+    await page.reload();
+    await open();
+    expect(await checkbox.isVisible()).toBe(false);
+    await sendQuestion("Resume after reload");
+    expect(sent[2]?.params.sessionId).toBe(sessionId);
+    expect(sent[2]?.params.message.contextId).toBeUndefined();
+    expect(await checkbox.isVisible()).toBe(true);
+    expect(await input.isDisabled()).toBe(true);
+
+    await page.reload();
+    await open();
+    await checkbox.waitFor();
+    expect(await checkbox.isChecked()).toBe(false);
+    expect(sent).toHaveLength(3);
+
+    await host.evaluate((widget) => widget.removeAttribute("data-contextrocket-handle"));
+    expect(await checkbox.isVisible()).toBe(false);
+    await sendQuestion("Platform question");
+    expect(platformParams).toBeDefined();
+    expect(platformParams?.metadata?.cr).toBeUndefined();
+    expect(platformParams?.sessionId).toBeUndefined();
+  } finally {
+    await browser.close();
+  }
+}, 15000);
+
 it("keeps the compact demo showcase visible and renders a JSON response card", async () => {
   const bundle = buildSync({
     entryPoints: [fileURLToPath(new URL("./index.ts", import.meta.url))],
@@ -962,6 +1105,7 @@ it("keeps host-resolved recovery UI localized without changing caller or partial
         item.title,
       );
       expect(await host.locator('[data-suggestion-tab="questions"]').count()).toBe(1);
+      await host.locator(".cr-chat-disclosure input").check();
       await host.locator(".cr-input").fill("Synthetic locale test");
       await host.locator(".cr-send").click();
       await host.locator(".cr-error:not([hidden])").waitFor();

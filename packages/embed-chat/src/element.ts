@@ -1,4 +1,8 @@
-import { streamEmbedA2aSubscribe } from "./a2a-transport";
+import {
+  CHAT_DISCLOSURE_COPY_VERSION,
+  isA2aUuid,
+  streamEmbedA2aSubscribe,
+} from "./a2a-transport";
 import {
   applyTransportEvent,
   beginSend,
@@ -9,6 +13,7 @@ import {
 import {
   buildPoweredByHref,
   buildWidgetAgentCardUrl,
+  buildWidgetA2aUrl,
   parseWidgetConfig,
 } from "./config";
 import { renderMarkdown } from "./markdown";
@@ -32,6 +37,10 @@ const poweredByLogos = { ink: logoDataUri(logoInk), white: logoDataUri(logoWhite
 function headerLogoFor(config: WidgetConfig): string | undefined {
   return config.headerLogoUrl ?? (!config.title ? poweredByLogos.ink : undefined);
 }
+function isGuestChat(config: WidgetConfig | null): boolean {
+  return config?.mode === "live" && Boolean(config.handle);
+}
+
 const CHAT_SCROLL_BOTTOM_THRESHOLD = 48;
 const demoCards = new Set<WidgetDemoCard>([
   "Evidence",
@@ -67,12 +76,16 @@ export class ContextRocketChatElement extends HTMLElement {
   #forceMessagesToBottom = false;
   #launcherPlacementFrame = 0;
   #consentResolved = false;
+  #guestSessionId: string | null = null;
 
   #launcher!: HTMLButtonElement;
   #fullscreenButton!: HTMLButtonElement;
   #panel!: HTMLDivElement;
   #messages!: HTMLDivElement;
   #input!: HTMLInputElement;
+  #disclosure!: HTMLLabelElement;
+  #disclosureCheck!: HTMLInputElement;
+  #disclosureCopy!: HTMLSpanElement;
   #send!: HTMLButtonElement;
   #error!: HTMLParagraphElement;
   #status!: HTMLParagraphElement;
@@ -130,6 +143,7 @@ export class ContextRocketChatElement extends HTMLElement {
 
     this.lang = this.#config.locale!;
     this.#state = createInitialChatState(this.#config.greeting);
+    this.#restoreGuestSession(this.#config);
     this.#render();
     this.#syncConsentGate();
     this.#bindEvents();
@@ -149,6 +163,9 @@ export class ContextRocketChatElement extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    this.#abortController?.abort();
+    this.#runId += 1;
+    this.#abortController = null;
     window.removeEventListener(CONSENT_CHANGE_EVENT, this.#handleConsentChange);
     window.removeEventListener("scroll", this.#scheduleLauncherPlacement, true);
     window.removeEventListener("resize", this.#scheduleLauncherPlacement);
@@ -174,8 +191,9 @@ export class ContextRocketChatElement extends HTMLElement {
   }
 
   #syncConsentGate(): void {
-    if (!this.#config?.consentGate) return;
-    this.#consentResolved = this.#hasSavedConsent();
+    this.#consentResolved = Boolean(
+      this.#config && (!this.#config.consentGate || this.#hasSavedConsent()),
+    );
     const root = this.#shadow.querySelector<HTMLElement>(".cr-root");
     if (root) {
       root.hidden = !this.#consentResolved;
@@ -184,6 +202,7 @@ export class ContextRocketChatElement extends HTMLElement {
   }
 
   #handleConsentChange = (): void => {
+    if (!this.#config?.consentGate) return;
     this.#consentResolved = true;
     const root = this.#shadow.querySelector<HTMLElement>(".cr-root");
     if (root) {
@@ -261,11 +280,46 @@ export class ContextRocketChatElement extends HTMLElement {
 
   attributeChangedCallback(): void {
     if (!this.isConnected) return;
+    const previous = this.#config;
     const next = parseWidgetConfig(this);
-    if (!next) return;
     this.#config = next;
+    if (!next) {
+      this.#abortController?.abort();
+      this.#runId += 1;
+      this.#abortController = null;
+      this.#syncConsentGate();
+      return;
+    }
     this.lang = next.locale!;
     if (!this.#footerLink) return;
+    const previousEndpoint = previous && buildWidgetA2aUrl(previous);
+    const nextEndpoint = buildWidgetA2aUrl(next);
+    if (
+      !previous ||
+      previous.mode !== next.mode ||
+      previousEndpoint !== nextEndpoint ||
+      previous.apiKey !== next.apiKey
+    ) {
+      this.#abortController?.abort();
+      this.#runId += 1;
+      this.#abortController = null;
+      this.#lastUserMessage = "";
+      this.#lastUserMessageId = undefined;
+      this.#lastDemoCard = undefined;
+      this.#state = createInitialChatState(next.greeting);
+      this.#suggestions = [];
+      this.#input.value = "";
+      this.#disclosureCheck.checked = false;
+      if (
+        previous &&
+        previousEndpoint === nextEndpoint &&
+        previous.apiKey !== next.apiKey
+      ) {
+        this.#storeGuestSession(next, null);
+      } else {
+        this.#restoreGuestSession(next);
+      }
+    }
     const copy = copyFor(next);
     const root = this.#shadow.querySelector<HTMLElement>(".cr-root")!;
     root.lang = this.lang;
@@ -311,6 +365,7 @@ export class ContextRocketChatElement extends HTMLElement {
     this.#input.placeholder = copy.placeholder;
     this.#input.setAttribute("aria-label", copy.placeholder);
     this.#retry.textContent = copy.retry;
+    this.#disclosureCopy.textContent = copy.chatDisclosure;
     this.#footerLink.setAttribute("aria-label", copy.poweredBy);
     this.#footerLink.querySelector(".powered-by-label")!.textContent = copy.poweredByLabel;
     this.#footerLogo.src = poweredByLogos[next.poweredByLogo ?? "ink"];
@@ -325,6 +380,7 @@ export class ContextRocketChatElement extends HTMLElement {
     }
     root.dataset.launcherAppearance = next.launcherAppearance ?? "brand";
     root.dataset.agentAvatarStyle = next.agentAvatarStyle ?? "circle";
+    if (!previous) this.#syncConsentGate();
     this.#syncUi();
     this.#footerLink.href = buildPoweredByHref(next);
     this.style.setProperty("--cr-accent", next.accentColor ?? "#0e0f13");
@@ -362,6 +418,10 @@ export class ContextRocketChatElement extends HTMLElement {
           </div>
         </header>
         <div class="cr-messages" part="messages" role="log" aria-live="polite"></div>
+        <label class="cr-chat-disclosure" hidden>
+          <input type="checkbox" />
+          <span>${escapeHtml(copy.chatDisclosure)}</span>
+        </label>
         <p class="cr-status" role="status" aria-live="polite" hidden></p>
         <p class="cr-error" role="alert" hidden part="error"></p>
         <button type="button" class="cr-retry" hidden>${copy.retry}</button>
@@ -426,6 +486,12 @@ export class ContextRocketChatElement extends HTMLElement {
       ".cr-messages",
     ) as HTMLDivElement;
     this.#input = this.#shadow.querySelector(".cr-input") as HTMLInputElement;
+    this.#disclosure =
+      this.#shadow.querySelector<HTMLLabelElement>(".cr-chat-disclosure")!;
+    this.#disclosureCheck =
+      this.#disclosure.querySelector<HTMLInputElement>("input")!;
+    this.#disclosureCopy =
+      this.#disclosure.querySelector<HTMLSpanElement>("span")!;
     this.#send = this.#shadow.querySelector(".cr-send") as HTMLButtonElement;
     this.#error = this.#shadow.querySelector(
       ".cr-error",
@@ -569,6 +635,7 @@ export class ContextRocketChatElement extends HTMLElement {
   }
 
   #bindEvents(): void {
+    this.#disclosureCheck.addEventListener("change", () => this.#syncUi());
     this.#launcher.addEventListener("click", () => {
       const isOpen = this.#panel.dataset.open === "true";
       if (!isOpen) this.#setFullscreen(this.#config?.fullscreenOnOpen === true);
@@ -670,7 +737,11 @@ export class ContextRocketChatElement extends HTMLElement {
       void this.#loadSuggestions();
       this.#panel.removeAttribute("inert");
       this.#launcher.setAttribute("aria-expanded", "true");
-      (this.#input.disabled ? this.#send : this.#input).focus();
+      const composerControl = this.#input.disabled ? this.#send : this.#input;
+      const focusOnOpen = this.#needsChatDisclosure()
+        ? this.#disclosureCheck
+        : composerControl;
+      focusOnOpen.focus();
     } else {
       this.#panel.setAttribute("inert", "");
       this.#launcher.setAttribute("aria-expanded", "false");
@@ -713,6 +784,41 @@ export class ContextRocketChatElement extends HTMLElement {
     this.#scheduleLauncherPlacement();
   }
 
+  #needsChatDisclosure(): boolean {
+    return isGuestChat(this.#config) && !this.#guestSessionId;
+  }
+
+  #guestSessionStorageKey(config: WidgetConfig): string | null {
+    const endpoint = buildWidgetA2aUrl(config);
+    return isGuestChat(config) && endpoint
+      ? `cr_chat_session:${CHAT_DISCLOSURE_COPY_VERSION}:${endpoint}`
+      : null;
+  }
+
+  #restoreGuestSession(config: WidgetConfig): void {
+    const key = this.#guestSessionStorageKey(config);
+    this.#guestSessionId = null;
+    if (!key) return;
+    try {
+      const sessionId = localStorage.getItem(key);
+      if (isA2aUuid(sessionId)) this.#guestSessionId = sessionId;
+    } catch {
+      // The site can disable browser storage. The mounted chat still works.
+    }
+  }
+
+  #storeGuestSession(config: WidgetConfig, sessionId: string | null): void {
+    this.#guestSessionId = sessionId;
+    const key = this.#guestSessionStorageKey(config);
+    if (!key) return;
+    try {
+      if (sessionId) localStorage.setItem(key, sessionId);
+      else localStorage.removeItem(key);
+    } catch {
+      // Keep the confirmed session in memory when storage is unavailable.
+    }
+  }
+
   async #handleSend(): Promise<void> {
     const text = this.#input.value.trim();
     if (!text) return;
@@ -727,6 +833,12 @@ export class ContextRocketChatElement extends HTMLElement {
   ): Promise<void> {
     const config = this.#config;
     if (!config || !text.trim() || !canSend(this.#state)) return;
+    const guestChat = isGuestChat(config);
+    const acknowledgeChat = guestChat && !this.#guestSessionId;
+    if (acknowledgeChat && !this.#disclosureCheck.checked) {
+      this.#disclosureCheck.focus();
+      return;
+    }
 
     this.#lastUserMessage = text.trim();
     this.#lastUserMessageId = messageId ?? crypto.randomUUID();
@@ -750,12 +862,27 @@ export class ContextRocketChatElement extends HTMLElement {
           message: this.#lastUserMessage,
           messageId: this.#lastUserMessageId,
           threadId: this.#state.threadId ?? undefined,
+          guestSessionId: this.#guestSessionId ?? undefined,
+          acknowledgeChat,
           demoCard: this.#lastDemoCard,
         },
         undefined,
         controller.signal,
       )) {
         if (runId !== this.#runId) return;
+        if (
+          guestChat &&
+          event.type === "meta" &&
+          event.terminal &&
+          (event.state === "completed" || event.state === "input-required")
+        ) {
+          this.#storeGuestSession(config, event.guestSessionId ?? null);
+          this.#disclosureCheck.checked = false;
+          if (!this.#guestSessionId) this.#state = { ...this.#state, threadId: null };
+        }
+        if (event.type === "session" && guestChat && !this.#guestSessionId) {
+          continue;
+        }
         this.#state = applyTransportEvent(
           this.#state,
           event,
@@ -920,9 +1047,13 @@ export class ContextRocketChatElement extends HTMLElement {
     this.#status.textContent = statusText;
 
     const sending = this.#state.status === "streaming";
+    const needsDisclosure = this.#needsChatDisclosure();
+    this.#disclosure.hidden = !needsDisclosure;
+    this.#disclosureCheck.disabled = sending;
+    const awaitingDisclosure = needsDisclosure && !this.#disclosureCheck.checked;
     this.#messages.setAttribute("aria-busy", String(sending));
-    this.#input.disabled = sending;
-    this.#send.disabled = !sending && !canSend(this.#state);
+    this.#input.disabled = sending || awaitingDisclosure;
+    this.#send.disabled = !sending && (awaitingDisclosure || !canSend(this.#state));
     // Visual is CSS (::before arrow/stop); keep label for a11y only.
     this.#send.textContent = "";
     this.#send.dataset.state = sending ? "stop" : "send";

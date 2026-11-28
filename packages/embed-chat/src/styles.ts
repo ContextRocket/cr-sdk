@@ -849,6 +849,19 @@ export function widgetStyles(accentColor = "#0e0f13"): string {
   background: var(--cr-card);
 }
 
+.cr-chat-disclosure {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tw-space-3);
+  margin: 0 var(--tw-space-3) var(--tw-space-3);
+  font-size: var(--tw-text-sm);
+  line-height: 1.4;
+}
+
+.cr-chat-disclosure[hidden] { display: none; }
+
+.cr-chat-disclosure input { accent-color: var(--cr-accent); }
+
 /*
  * Composer: rounded-xl bg-gray-50 p-3 (ChatFab muted shell)
  * Input: text-sm/6 (Tailwind UI form fields use text-base sm:text-sm/6)
