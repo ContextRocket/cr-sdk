@@ -239,6 +239,8 @@ export function widgetStyles(accentColor = "#0e0f13"): string {
 .cr-panel[data-open="true"] {
   opacity: 1;
   visibility: visible;
+  /* Focus can enter immediately while opacity and transform animate. */
+  transition-property: opacity, transform;
   pointer-events: auto;
   transform: translateY(0) scale(1);
 }

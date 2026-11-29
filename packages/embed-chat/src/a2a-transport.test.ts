@@ -667,8 +667,17 @@ it("binds mounted guest continuity to a server-confirmed disclosure and the sele
     };
 
     await page.goto(website);
-    await open();
+    const launcher = host.getByRole("button", { name: "Open chat" });
+    await launcher.press("Enter");
     await checkbox.waitFor();
+    expect(await checkbox.evaluate(
+      (control) => (control.getRootNode() as ShadowRoot).activeElement === control,
+    )).toBe(true);
+    await page.keyboard.press("Escape");
+    expect(await launcher.evaluate(
+      (control) => (control.getRootNode() as ShadowRoot).activeElement === control,
+    )).toBe(true);
+    await open();
     expect(await input.isDisabled()).toBe(true);
     await host.locator("[data-suggestion]").first().click();
     expect(sent).toHaveLength(0);
