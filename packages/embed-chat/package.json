@@ -1,7 +1,7 @@
 {
   "name": "@contextrocket/embed-chat",
   "version": "0.0.2",
-  "browserArtifactVersion": "0.0.2",
+  "browserArtifactVersion": "0.0.3",
   "description": "Chat widget for your website: visitors ask about your business and get answers from your facts, with sources.",
   "type": "module",
   "license": "MIT",
