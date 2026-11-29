@@ -183,6 +183,9 @@ available at:
 https://contextrocket.cdn.contextrocket.com/embeds/chat/v0.0.2/widget.js
 ```
 
+The next chat widget build stages at `embeds/chat/v0.0.3/`. The published
+`v0.0.2` path keeps its existing bytes.
+
 The published contact-form browser bridge version `0.1.1` is available at:
 
 ```text
@@ -229,9 +232,9 @@ uploading it:
 
 ```bash
 uv run --env-file ../../cr-vault/.env.prod cr-operator sites publish \
-  ../../cr-sdk/scratchpad/cdn/embeds/chat/v0.0.2 \
+  ../../cr-sdk/scratchpad/cdn/embeds/chat/v0.0.3 \
   --org contextrocket \
-  --prefix embeds/chat/v0.0.2 \
+  --prefix embeds/chat/v0.0.3 \
   --dry-run
 
 uv run --env-file ../../cr-vault/.env.prod cr-operator sites publish \
