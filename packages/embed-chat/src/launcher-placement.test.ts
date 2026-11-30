@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   hasViewportAnchoredAncestor,
   launcherBottomLift,
+  shouldConsiderLauncherObstacle,
 } from "./launcher-placement";
 
 describe("hasViewportAnchoredAncestor", () => {
@@ -12,6 +13,20 @@ describe("hasViewportAnchoredAncestor", () => {
   it("detects fixed or sticky chrome around a control", () => {
     expect(hasViewportAnchoredAncestor(["static", "fixed"])).toBe(true);
     expect(hasViewportAnchoredAncestor(["sticky", "static"])).toBe(true);
+  });
+});
+
+describe("shouldConsiderLauncherObstacle", () => {
+  it("keeps visible form controls clear even in normal page flow", () => {
+    expect(shouldConsiderLauncherObstacle("input", false, ["static"])).toBe(true);
+    expect(shouldConsiderLauncherObstacle("TEXTAREA", true, ["static"])).toBe(true);
+    expect(shouldConsiderLauncherObstacle("button", true, ["static"])).toBe(true);
+  });
+
+  it("ignores ordinary in-content actions but still considers anchored chrome", () => {
+    expect(shouldConsiderLauncherObstacle("a", false, ["static", "relative"])).toBe(false);
+    expect(shouldConsiderLauncherObstacle("button", false, ["static"])).toBe(false);
+    expect(shouldConsiderLauncherObstacle("a", false, ["static", "fixed"])).toBe(true);
   });
 });
 

@@ -22,8 +22,8 @@ import { widgetStyles } from "./styles";
 import type { WidgetConfig, WidgetDemoCard } from "./types";
 import { copyFor, type WidgetCopy } from "./copy";
 import {
-  hasViewportAnchoredAncestor,
   launcherBottomLift,
+  shouldConsiderLauncherObstacle,
   type PlacementRect,
 } from "./launcher-placement";
 import rocketSpark from "./rocket-spark.svg";
@@ -241,15 +241,19 @@ export class ContextRocketChatElement extends HTMLElement {
     ).flatMap((control): PlacementRect[] => {
       const style = window.getComputedStyle(control);
       if (style.display === "none" || style.visibility === "hidden") return [];
-      // Long in-content navigation lists must not lift the launcher through
-      // article headings. Only sticky/fixed chrome can obstruct the viewport.
+      // Form controls stay usable when the launcher shares their row. Other
+      // in-content actions count only when their chrome is viewport-anchored.
       let ancestor: HTMLElement | null = control;
       const ancestorPositions: string[] = [];
       while (ancestor && ancestor !== document.body) {
         ancestorPositions.push(window.getComputedStyle(ancestor).position);
         ancestor = ancestor.parentElement;
       }
-      if (!hasViewportAnchoredAncestor(ancestorPositions)) return [];
+      if (!shouldConsiderLauncherObstacle(
+        control.tagName,
+        control.closest("form") !== null,
+        ancestorPositions,
+      )) return [];
       const controlRect = control.getBoundingClientRect();
       const label = control.closest("label");
       const parent = control.parentElement;

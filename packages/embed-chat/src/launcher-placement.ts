@@ -10,6 +10,22 @@ export function hasViewportAnchoredAncestor(positions: readonly string[]): boole
   return positions.some((position) => position === "fixed" || position === "sticky");
 }
 
+/**
+ * Visible form controls can be obstructed even when they are in normal page
+ * flow. Other in-content controls only obstruct the launcher when their own
+ * chrome is anchored to the viewport.
+ */
+export function shouldConsiderLauncherObstacle(
+  tagName: string,
+  withinForm: boolean,
+  positions: readonly string[],
+): boolean {
+  if (hasViewportAnchoredAncestor(positions)) return true;
+  const tag = tagName.toLowerCase();
+  return tag === "input" || tag === "select" || tag === "textarea" ||
+    (withinForm && tag === "button");
+}
+
 /** Return the smallest upward offset that clears all overlapping page controls. */
 export function launcherBottomLift(
   launcher: PlacementRect,
