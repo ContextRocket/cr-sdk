@@ -32,8 +32,8 @@ function event(message) {
   return `event: message\r\ndata: ${JSON.stringify(message)}\r\n\r\n`;
 }
 
-function progress(progressToken, message) {
-  return { jsonrpc: "2.0", method: "notifications/progress", params: { progressToken, progress: 60, total: 100, message } };
+function progress(progressToken, message, progress = 60) {
+  return { jsonrpc: "2.0", method: "notifications/progress", params: { progressToken, progress, total: 100, message } };
 }
 
 test("streams server checkpoints, resumes a dropped read and prints the final cited report", { timeout: 8000 }, async (t) => {
@@ -80,6 +80,9 @@ test("streams server checkpoints, resumes a dropped read and prints the final ci
       return;
     }
     if (reads === 2) {
+      res.write(event(progress(token, "Reading pages · 1/5", 40)));
+      res.write(event(progress(token, "Reading pages · 2/5")));
+      res.write(event(progress(token, "Reading pages · 3/5", 61)));
       res.end(event(reply(id, "partial", {
         terminal: false,
         progress: { stage: "preparing_report", percent: 74, pages_read: 3, pages_target: 5, pages_discovered: 12 },
@@ -90,6 +93,7 @@ test("streams server checkpoints, resumes a dropped read and prints the final ci
 
     res.end(event(reply(id, "partial", {
       terminal: true,
+      progress: { stage: "preparing_report", percent: 74, pages_read: 4, pages_target: 5, pages_discovered: 12 },
       report: {
         display_name: "Example Corp",
         source_url: SITE,
@@ -126,7 +130,7 @@ test("streams server checkpoints, resumes a dropped read and prints the final ci
     return globalThis.fetch(`http://127.0.0.1:${server.address().port}/mcp`, init);
   };
 
-  const run = main(["probe", SITE, "--locale", "de"], { fetch, io });
+  const run = main(["probe", "example.com", "--locale", "de"], { fetch, io });
   const firstOutput = await Promise.race([checkpoint, run.then(() => "Probe already ended")]);
   assert.equal(firstOutput, "");
   releaseReport();
@@ -149,8 +153,12 @@ test("streams server checkpoints, resumes a dropped read and prints the final ci
   assert.notEqual(calls[1].message.id, calls[2].message.id);
 
   assert.match(output.stderr, /checking site · 0%[\s\S]*Reading pages · 2\/5 · 60%/);
+  assert.doesNotMatch(output.stderr, /Reading pages · 1\/5/);
+  assert.equal(output.stderr.match(/Reading pages · 2\/5/g)?.length, 1);
+  assert.match(output.stderr, /Reading pages · 3\/5 · 61%/);
   assert.match(output.stderr, /Connection interrupted\. Resuming the same Probe\./);
   assert.match(output.stderr, /preparing report · 74% · 3\/5 pages read · 12 pages discovered/);
+  assert.match(output.stderr, /preparing report · 74% · 4\/5 pages read · 12 pages discovered/);
   assert.doesNotMatch(output.stderr, /Other request|\u001b/);
   assert.match(output.stdout, /Partial Probe report · Example Corp/);
   assert.match(output.stdout, /4\/5 pages read · limited/);

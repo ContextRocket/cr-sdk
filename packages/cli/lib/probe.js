@@ -2,7 +2,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { ProbeConnectionError, ProbeToolError, probeMcpClient } from "./probe-mcp.js";
 import { probeOutput } from "./probe-render.js";
 
-export const PROBE_USAGE = "  npx contextrocket probe <url> [--locale <en|es|de>] [--no-color]";
+export const PROBE_USAGE = "  npx contextrocket probe <host|url> [--locale <en|es|de>] [--no-color]";
 const HELP = `Read a public website and get a cited Probe report.
 
 Usage:
@@ -35,14 +35,17 @@ function probeArgs(argv) {
     }
   }
   if (!target) throw new Error("Provide one website URL.");
+  target = target.trim();
+  const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(target);
   let url;
   try {
-    url = new URL(target);
+    url = new URL(hasScheme ? target : `https://${target}`);
   } catch {
     // Surface the same message for malformed and unsupported URLs.
   }
-  if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password) {
-    throw new Error("Use a public http:// or https:// website URL without credentials.");
+  if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password ||
+    (!hasScheme && (/^[\\/]/u.test(target) || !url.hostname.includes(".")))) {
+    throw new Error("Use a public website host or an HTTP or HTTPS URL without credentials.");
   }
   return { url: url.href, locale, plain };
 }

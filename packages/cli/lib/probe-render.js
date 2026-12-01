@@ -35,7 +35,8 @@ function readCount(read, target) {
 
 export function probeOutput(io, plain) {
   const sources = new Map();
-  let lastCheckpoint;
+  const shownCheckpoints = new Set();
+  let highestPercent = -1;
   const line = (value = "") => io.stdout.write(`${value}\n`);
   const update = (value) => io.stderr.write(`${value}\n`);
   const ref = (value) => {
@@ -51,11 +52,13 @@ export function probeOutput(io, plain) {
   const citations = (items) => [...new Set(rows(items).map(ref).filter(Boolean))].join(" ");
   const checkpoint = (name, percent, details = []) => {
     const measured = Number.isFinite(percent) && percent >= 0 && percent <= 100;
+    // A resumed read can replay earlier checkpoints before new progress.
+    if (measured && percent < highestPercent) return;
+    if (measured) highestPercent = percent;
     const message = [name, measured && `${Math.round(percent)}%`, ...details].filter(Boolean).join(" · ");
-    if (message && message !== lastCheckpoint) {
-      update(message);
-      lastCheckpoint = message;
-    }
+    if (!message || shownCheckpoints.has(message)) return;
+    shownCheckpoints.add(message);
+    update(message);
   };
 
   return {
