@@ -42,3 +42,18 @@ For Claude, ChatGPT and other apps, add the MCP URL as a custom connector.
 | `--json` | With `--print`, print JSON. |
 
 Requires Node 18 or later.
+
+## Website Probe
+
+Run a guest Probe of a public website from the terminal.
+
+```bash
+npx contextrocket probe https://example.com
+```
+
+Checkpoints stream to stderr as the site is read. The final report goes to
+stdout with the facts, buyer questions, site issues, and sources the Probe
+returned. Interrupted reads retry against the same Probe within the command.
+
+Redirected output is plain. For language and display options, run
+`contextrocket probe --help`.

@@ -1,18 +1,20 @@
 #!/usr/bin/env node
-// Connect the AI tools on this machine to one ContextRocket MCP server.
+// Connect AI tools to ContextRocket or run a website Probe.
 
 import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { addTo, clients, commands } from "../lib/clients.js";
+import { PROBE_USAGE, runProbe } from "../lib/probe.js";
 
 const API_ORIGIN = "https://api.contextrocket.com";
 
-const HELP = `Connect your AI tools to ContextRocket over MCP.
+const HELP = `Connect your AI tools to ContextRocket or run a website Probe.
 
 Usage:
   npx contextrocket mcp <handle | mcp-url> [options]
+${PROBE_USAGE}
 
   <handle>    Your Organization handle. Add --person for a Personal Brand.
   <mcp-url>   The URL from Connect via MCP in your dashboard.
@@ -161,6 +163,7 @@ function parse(argv) {
 }
 
 export async function main(argv, context) {
+  if (argv[0] === "probe") return runProbe(argv.slice(1), context);
   const options = parse(argv);
   const { io } = context;
   if (options.help || options.args.length === 0) {

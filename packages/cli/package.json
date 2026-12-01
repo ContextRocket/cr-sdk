@@ -35,10 +35,13 @@
     "lib"
   ],
   "scripts": {
-    "test": "node --test test/contextrocket.test.js"
+    "test": "node --test"
   },
   "engines": {
     "node": ">=18"
   },
-  "author": "ContextRocket"
+  "author": "ContextRocket",
+  "dependencies": {
+    "eventsource-parser": "3.0.8"
+  }
 }
