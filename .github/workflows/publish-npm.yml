@@ -12,6 +12,14 @@ on:
           - embed-chat
           - site-publisher
           - cli
+      dist_tag:
+        description: npm distribution tag
+        required: true
+        default: latest
+        type: choice
+        options:
+          - latest
+          - next
 
 permissions:
   contents: read
@@ -41,6 +49,7 @@ jobs:
       - name: Publish selected package
         env:
           PACKAGE_TARGET: ${{ inputs.package }}
+          NPM_TAG: ${{ inputs.dist_tag }}
         shell: bash
         run: |
           case "$PACKAGE_TARGET" in
@@ -52,6 +61,10 @@ jobs:
           esac
           cd "$package_path"
           package_version=$(node -p 'require("./package.json").version')
+          if [[ "$NPM_TAG" == latest && "$package_version" == *-* ]]; then
+            echo "Choose the next tag for prerelease versions." >&2
+            exit 2
+          fi
           tarball="$RUNNER_TEMP/contextrocket-${PACKAGE_TARGET}-${package_version}.tgz"
           pnpm pack --out "$tarball"
-          npm publish "$tarball" --access public
+          npm publish "$tarball" --access public --tag "$NPM_TAG"

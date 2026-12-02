@@ -1,6 +1,6 @@
 # ContextRocket SDK (`cr-sdk`)
 
-Public browser SDK and embeddable widgets for ContextRocket.
+Public CLI, browser SDK, and embeddable widgets for ContextRocket.
 
 Agent-oriented rules and day-to-day commands live in [AGENTS.md](./AGENTS.md).
 That is the shared source for Claude, Gemini, Cursor, Codex, OpenCode, and
@@ -11,6 +11,7 @@ policy.
 
 | Package | Name | Role |
 | --- | --- | --- |
+| `packages/cli` | `contextrocket` | Run Website Probe and connect AI tools over MCP |
 | `packages/sdk` | `@contextrocket/sdk` | A2A wire client + `createCRClient`, typed JSON Render responses, contact forms, credentials, and config |
 | `packages/embed-chat` | `@contextrocket/embed-chat` | Standalone chat widget IIFE (`dist/widget.js`) |
 | `packages/site-publisher` | `@contextrocket/site-publisher` | Node-only static CDN publishing API + TypeScript CLI |
@@ -19,13 +20,25 @@ Future widgets land as `packages/embed-<name>` siblings.
 The site publisher is a Node-only capability: it uses a private, admin-scoped
 organization machine token and is not exported from the browser SDK.
 
+## Website Probe in the CLI
+
+Run Probe on a public site from this checkout:
+
+```bash
+pnpm install
+node packages/cli/bin/contextrocket.js probe https://example.com
+```
+
+For the browser option, run
+`node packages/cli/bin/contextrocket.js probe --web https://example.com`.
+See the [CLI guide](packages/cli/README.md) for registry installation,
+offline previews, browser handoff, and Organization setup.
+
 ## Local development (pnpm)
 
-The GitHub repository is public, but the packages have not been published to
-the npm registry yet. A standalone starter build does not need this checkout:
-it uses checked-in browser artifacts under `public/embed/`. The optional
-starter `pnpm run build:embeds` command refreshes those artifacts from this
-repository.
+A standalone starter build uses checked-in browser artifacts under
+`public/embed/`. The optional starter `pnpm run build:embeds` command refreshes
+those artifacts from this repository.
 
 For package development, build from this repository:
 
@@ -52,9 +65,8 @@ package links while both repositories are checked out:
 ```
 
 Build the SDK packages first, then install the local links in the prototype.
-These paths are for local development; they are not a published customer
-installation method. Once the npm release is available, consumers can install
-the versioned packages from the registry. Import the SDK:
+Use these paths for local development. For registry installs, use a published
+package version. Import the SDK:
 
 ```ts
 import { createCRClient, resolveCRConfig, streamTask } from "@contextrocket/sdk";
@@ -71,9 +83,8 @@ personal data.
 
 ## npm release
 
-The package manifests are prepared for public scoped packages: each package
-sets `publishConfig.access` to `public`, includes its README and MIT license,
-and publishes only its built `dist/` output. The root workspace remains
+The scoped package manifests set `publishConfig.access` to `public` and package
+their built `dist/` output, README, and MIT license. The root workspace remains
 private. Before a first release, confirm the npm organization owns the
 `@contextrocket` scope and that the exact package versions are still
 unpublished. Build and inspect each tarball with `pnpm pack --out` from its
@@ -113,12 +124,11 @@ dispatching. A registry `E404` means the requested package/version is not
 currently available there; still confirm that the `@contextrocket` scope is
 owned by the release account before the first publish.
 
-```
 Use the GitHub Actions **Publish npm package** workflow on `main` and select
-`sdk`, `embed-chat`, or `site-publisher`. After it succeeds, check the exact
+`cli`, `sdk`, `embed-chat`, or `site-publisher`. Use `next` for prereleases.
+After it succeeds, check the exact
 published version with `npm view`. Do not add an npm token to the repository,
-a `PUBLIC_*` variable, or a customer site. The packages remain unpublished
-until a first release is deliberately scheduled.
+a `PUBLIC_*` variable, or a customer site.
 
 ## Static site publishing from Node.js
 

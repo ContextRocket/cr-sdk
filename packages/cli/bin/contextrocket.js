@@ -10,11 +10,11 @@ import { PROBE_USAGE, runProbe } from "../lib/probe.js";
 
 const API_ORIGIN = "https://api.contextrocket.com";
 
-const HELP = `Connect your AI tools to ContextRocket or run a website Probe.
+const HELP = `Run a website Probe or connect your AI tools to ContextRocket.
 
 Usage:
-  npx contextrocket mcp <handle | mcp-url> [options]
 ${PROBE_USAGE}
+  npx contextrocket mcp <handle | mcp-url> [options]
 
   <handle>    Your Organization handle. Add --person for a Personal Brand.
   <mcp-url>   The URL from Connect via MCP in your dashboard.
@@ -48,7 +48,12 @@ export function serverUrl(target, { person = false } = {}) {
 }
 
 export function serverName(url) {
-  const handle = new URL(url).pathname.split("/").filter(Boolean).at(-2) ?? "";
+  const resource = new URL(url);
+  const parts = resource.pathname.split("/").filter(Boolean);
+  if (resource.origin === API_ORIGIN && parts.length === 1 && parts[0] === "mcp") {
+    return "contextrocket-probe";
+  }
+  const handle = parts.at(-2) ?? "";
   return handle.toLowerCase().replace(/[^a-z0-9_-]/g, "_") || "contextrocket";
 }
 

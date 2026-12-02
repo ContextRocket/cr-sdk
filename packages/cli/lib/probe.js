@@ -3,6 +3,7 @@ import { ProbeConnectionError, ProbeToolError, probeMcpClient } from "./probe-mc
 import { probeOutput } from "./probe-render.js";
 
 export const PROBE_USAGE = `  npx contextrocket probe <host|url> [--locale <en|es|de>] [--no-color]
+  npx contextrocket probe --web [host|url] [--locale <en|es|de>]
   npx contextrocket probe --demo[=reconnect] [--no-color]`;
 const HELP = `Read a public website and get a cited Probe report.
 
@@ -12,6 +13,7 @@ ${PROBE_USAGE}
 Options:
   --locale    Request the report in English, Spanish or German.
   --no-color  Use plain output.
+  --web       Print the link to run the Probe in your browser.
   --demo      Show a sample Probe over local MCP. No live site is read.
   --demo=reconnect  Show the same Probe recovering after an interruption.
 `;
@@ -23,11 +25,14 @@ function probeArgs(argv) {
   let demo;
   let locale;
   let plain = false;
+  let web = false;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--help" || arg === "-h") return { help: true };
     if (arg === "--no-color") {
       plain = true;
+    } else if (arg === "--web") {
+      web = true;
     } else if (arg === "--demo" || arg === "--demo=reconnect") {
       if (demo) throw new Error("Choose one demo mode.");
       demo = arg === "--demo" ? "complete" : "reconnect";
@@ -42,9 +47,10 @@ function probeArgs(argv) {
     }
   }
   if (demo) {
-    if (target || locale) throw new Error("Use the demo without a website or report language.");
+    if (web || target || locale) throw new Error("Use the demo without --web, a website or report language.");
     return { demo, plain };
   }
+  if (!target && web) return { web, locale };
   if (!target) throw new Error("Provide one website URL.");
   target = target.trim();
   const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(target);
@@ -58,7 +64,7 @@ function probeArgs(argv) {
     (!hasScheme && (/^[\\/]/u.test(target) || !url.hostname.includes(".")))) {
     throw new Error("Use a public website host or an HTTP or HTTPS URL without credentials.");
   }
-  return { url: url.href, locale, plain };
+  return { url: url.href, locale, plain, web };
 }
 
 async function readProbe(client, receipt, output) {
@@ -83,6 +89,14 @@ export async function runProbe(argv, { io, env = {}, fetch = globalThis.fetch })
   }
   if (options.help) {
     io.stdout.write(HELP);
+    return 0;
+  }
+
+  if (options.web) {
+    const path = options.locale ? `/${options.locale}/probe` : "/probe";
+    const link = new URL(path, "https://app.contextrocket.com");
+    if (options.url) link.searchParams.set("url", options.url);
+    io.stdout.write(`${link.href}\n`);
     return 0;
   }
 

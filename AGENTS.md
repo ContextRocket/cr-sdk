@@ -7,8 +7,8 @@ constraints. More specific nested `AGENTS.md` files also apply. Keep Claude,
 Gemini, Cursor, Codex, OpenCode, and GitHub Copilot launchers pointed here
 rather than copying the rules into each launcher.
 
-Public browser SDK and embeddable widgets for ContextRocket. This repo is the
-**only** place browser A2A clients and embed scripts are authored. Starters
+Public CLI, browser SDK, and embeddable widgets for ContextRocket. Author
+browser A2A clients and embed scripts here. Starters
 and product apps consume packages from here; they must not copy SDK or widget
 source in-tree.
 
@@ -16,6 +16,7 @@ source in-tree.
 
 | Path | npm name | Role |
 | --- | --- | --- |
+| `packages/cli` | `contextrocket` | Public CLI for Website Probe and MCP setup. See [CLI README](packages/cli/README.md) for commands. |
 | `packages/sdk` | `@contextrocket/sdk` | Typed browser SDK: A2A client, `createCRClient`, credentials, config |
 | `packages/embed-chat` | `@contextrocket/embed-chat` | Standalone chat widget IIFE → `dist/widget.js` |
 | `packages/site-publisher` | `@contextrocket/site-publisher` | Node-only static-site CDN publisher + `contextrocket-site-publish` command |
@@ -50,7 +51,7 @@ pnpm verify                           # build, typecheck, and test all packages
 Develop on Node **22** (`.nvmrc`); published packages support Node **>= 18**
 (`engines`), proven by `pnpm smoke:runtime` in CI on 18, 20, 22 and 24. Package manager: **pnpm** (see root `packageManager`).
 
-### Consume from a sibling checkout (before npm publish)
+### Consume from a sibling checkout
 
 In the consumer `package.json`:
 
@@ -75,17 +76,16 @@ pnpm --dir packages/embed-chat build
 ## Publishing mindset (npm / CDN)
 
 - Root stays private; publish `@contextrocket/sdk` and `@contextrocket/embed-chat`
-  plus `@contextrocket/site-publisher` individually or via workspace filtered
+  plus `@contextrocket/site-publisher` and `contextrocket` individually or via workspace filtered
   publish. Future widgets belong in `embed-*` packages.
-- Ship only built artifacts plus package-specific README and license files
-  (`files: ["dist"]`; npm includes README, license, and package metadata).
+- Ship each package's declared artifacts. The browser packages publish `dist`;
+  the CLI publishes `bin` and `lib`. npm includes the README, license and metadata.
 - Standalone browser artifacts can be published to the ContextRocket CDN at
   versioned paths under `/embeds/`. `pnpm prepare:cdn` stages only the chat and
   contact-form browser files, each in a separate prefix directory. Publish with
   the ContextRocket operator CLI; never overwrite a released version path.
-- The GitHub repo is public; npm publication is pending. Standalone starters
-  use checked-in browser artifacts for normal builds. Use `file:` dependencies
-  only for local application development with a sibling `cr-sdk` checkout.
+- Standalone starters use checked-in browser artifacts for normal builds. Use
+  `file:` dependencies for local application development with a sibling `cr-sdk` checkout.
 
 ## What belongs elsewhere
 

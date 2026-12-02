@@ -45,6 +45,11 @@ test("a handle yields the dashboard's commands for that Organization", () => {
   });
 });
 
+test("the platform Probe and the ContextRocket Organization use different connection names", () => {
+  assert.equal(setup(serverUrl("https://api.contextrocket.com/mcp")).name, "contextrocket-probe");
+  assert.equal(setup(serverUrl("contextrocket")).name, "contextrocket");
+});
+
 test("a Personal Brand handle and a pasted URL resolve to the same server", () => {
   const url = serverUrl("mark", { person: true });
   assert.equal(url, "https://api.contextrocket.com/person/mark/mcp");

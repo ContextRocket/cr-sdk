@@ -1,7 +1,7 @@
 {
   "name": "contextrocket",
-  "version": "0.2.1",
-  "description": "Connect your AI tools to ContextRocket over MCP, so they answer from your business facts, with sources.",
+  "version": "0.3.0-beta.0",
+  "description": "Run a website Probe in your terminal or connect AI tools to ContextRocket over MCP.",
   "type": "module",
   "license": "MIT",
   "repository": {

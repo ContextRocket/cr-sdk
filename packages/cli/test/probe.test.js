@@ -171,6 +171,27 @@ test("streams server checkpoints, resumes a dropped read and prints the final ci
   assert.doesNotMatch(output.stdout + output.stderr, new RegExp(RECEIPT));
 });
 
+test("the web option prints the Probe link without starting a terminal Probe", async () => {
+  const target = "https://example.com/services?category=a&year=2026";
+  let liveCalls = 0;
+  const fetch = () => {
+    liveCalls += 1;
+    throw new Error("Printing the browser link must not start a terminal Probe.");
+  };
+  const localized = terminal();
+  assert.equal(await main(["probe", target, "--web", "--locale", "de"], { fetch, io: localized.io }), 0);
+  const link = new URL(localized.output.stdout.trim());
+  assert.equal(link.origin, "https://app.contextrocket.com");
+  assert.equal(link.pathname, "/de/probe");
+  assert.equal(link.searchParams.get("url"), target);
+  assert.equal(localized.output.stderr, "");
+
+  const blank = terminal();
+  assert.equal(await main(["probe", "--web"], { fetch, io: blank.io }), 0);
+  assert.equal(blank.output.stdout, "https://app.contextrocket.com/probe\n");
+  assert.equal(liveCalls, 0);
+});
+
 test("the offline demo recovers from an interrupted MCP stream without contacting the live endpoint", { timeout: 8000 }, async () => {
   const { output, io } = terminal((line) => {
     if (line.includes("Resuming the same Probe")) assert.equal(output.stdout, "");
