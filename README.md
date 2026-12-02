@@ -82,52 +82,92 @@ personal data.
 
 ## npm release
 
-The scoped package manifests set `publishConfig.access` to `public` and package
-their built `dist/` output, README, and MIT license. The root workspace remains
-private. Before a first release, confirm the npm organization owns the
-`@contextrocket` scope and that the exact package versions are still
-unpublished. Build and inspect each tarball with `pnpm pack --out` from its
-package directory; this also rewrites workspace protocol dependencies.
+Release one changed package at a time. Use `next` for a prerelease and `latest`
+for a stable release. The root workspace is private.
 
-The repository already has a manual GitHub Actions release workflow at
-`.github/workflows/publish-npm.yml`. Configure npm trusted publishing for each
-package using the `ContextRocket/cr-sdk` repository and that exact workflow
-path. The workflow runs on `main`, verifies the workspace, and publishes only
-the selected package from a GitHub-hosted runner with `id-token: write`. It
-creates a pnpm tarball before asking npm to publish it, so workspace protocol
-dependencies are rewritten in the archive. The chat widget uses the SDK while
-building its standalone IIFE, but the published widget has no runtime package
-dependency; packages can be released independently. This avoids a long-lived
-npm token and provides npm provenance. The first trusted publish validates
-npm's publisher configuration; complete it within two days of creating that
-configuration. See
-[npm's trusted publishing guide](https://docs.npmjs.com/trusted-publishers/).
+| Workflow input | Directory | npm package |
+| --- | --- | --- |
+| `cli` | `packages/cli` | `contextrocket` |
+| `sdk` | `packages/sdk` | `@contextrocket/sdk` |
+| `embed-chat` | `packages/embed-chat` | `@contextrocket/embed-chat` |
+| `site-publisher` | `packages/site-publisher` | `@contextrocket/site-publisher` |
 
-Before dispatching a release, review the package tarball and confirm its exact
-version is not already in the registry:
+### Prepare and publish
+
+1. Bump `version` in the package manifest. Run `pnpm install --frozen-lockfile`
+   and `pnpm verify`.
+2. From the repository root, confirm the exact version and inspect the archive.
+   This example uses the CLI and the `next` tag. `npm view` should return `E404`
+   for the unpublished version. If it returns a version, bump again. If it
+   fails for any other reason, resolve that error first.
 
 ```bash
-cd packages/sdk && pnpm pack --out /tmp/contextrocket-sdk-%v.tgz
-npm view @contextrocket/sdk@0.0.1 version
+npm_package_dir=packages/cli
+npm_tag=next
+npm_registry=https://registry.npmjs.org
+npm_name=$(node -p "require('./$npm_package_dir/package.json').name")
+npm_version=$(node -p "require('./$npm_package_dir/package.json').version")
+npm view "$npm_name@$npm_version" version --registry "$npm_registry"
 
-cd ../embed-chat && pnpm pack --out /tmp/contextrocket-embed-chat-%v.tgz
-npm view @contextrocket/embed-chat@0.0.1 version
-
-cd ../site-publisher && pnpm pack --out /tmp/contextrocket-site-publisher-%v.tgz
-npm view @contextrocket/site-publisher@0.1.0 version
+mkdir -p scratchpad
+npm_release_dir=$(mktemp -d "$PWD/scratchpad/npm-release.XXXXXX")
+npm_archive="$npm_release_dir/$(basename "$npm_name")-$npm_version.tgz"
+pnpm --dir "$npm_package_dir" pack --out "$npm_archive"
+tar -tzf "$npm_archive"
 ```
 
-These version numbers must match the package manifests. If `npm view` returns a
-version, that release is already published; select a new package version before
-dispatching. A registry `E404` means the requested package/version is not
-currently available there; still confirm that the `@contextrocket` scope is
-owned by the release account before the first publish.
+3. Land the release commit on GitHub `main`. Run **Publish npm package** on
+   `main` and select the package and tag. Watch **Publish selected package**.
+   The workflow verifies the workspace and packs the selected package with
+   pnpm so the archive contains registry-ready dependencies.
 
-Use the GitHub Actions **Publish npm package** workflow on `main` and select
-`cli`, `sdk`, `embed-chat`, or `site-publisher`. Use `next` for prereleases.
-After it succeeds, check the exact
-published version with `npm view`. Do not add an npm token to the repository,
-a `PUBLIC_*` variable, or a customer site.
+```bash
+gh workflow run publish-npm.yml --repo ContextRocket/cr-sdk --ref main \
+  -f package=cli -f "dist_tag=$npm_tag"
+```
+
+4. Verify that both registry queries return the version you released. A publish
+   can return HTTP `202` before the new version is visible. Recheck the
+   registry before retrying. For a CLI release with Probe, run the offline smoke
+   from the tag.
+
+```bash
+npm view "$npm_name@$npm_version" version --registry "$npm_registry"
+npm view "$npm_name@$npm_tag" version --registry "$npm_registry"
+npx --yes "contextrocket@$npm_tag" probe --demo=reconnect --no-color
+```
+
+### Set up GitHub trusted publishing
+
+On npm, add a GitHub trusted publisher in the settings of each package.
+Set the GitHub organization to `ContextRocket`, repository to `cr-sdk`, and
+workflow filename to `publish-npm.yml`. Leave Environment blank for the current
+workflow and allow direct `npm publish`. The workflow uses a GitHub-hosted
+runner with `id-token: write`. For a new name, publish the first version with
+maintainer npm access, then configure the trusted publisher.
+[npm trusted publishing guide](https://docs.npmjs.com/trusted-publishers/)
+
+### Recover from a publish failure
+
+- If `npm publish` fails with `ENEEDAUTH` or a registry `PUT` returns `E404`,
+  check the trusted publisher fields, direct publish permission, and the
+  package manifest's `repository.url`. npm authorizes the release.
+  ContextRocket OAuth is used later when a customer connects to an Organization.
+- If an authorized maintainer needs to release while GitHub publishing is
+  being fixed, wait for the workflow to end. Confirm the exact version is
+  still absent. Publish the inspected archive from the same commit with a
+  maintainer npm session or a package-scoped npm token from the secrets manager.
+  Keep the token out of the checkout and command line. Then repeat step 4.
+
+Run `npm login --registry "$npm_registry"` for an interactive session. For
+token authentication, load `NODE_AUTH_TOKEN` from the secrets manager. Point
+`NPM_CONFIG_USERCONFIG` at a temporary file outside the checkout with the literal
+line `//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}`. Remove the temporary
+file and unset the token after the release.
+
+```bash
+npm publish "$npm_archive" --access public --tag "$npm_tag" --registry "$npm_registry"
+```
 
 ## Static site publishing from Node.js
 

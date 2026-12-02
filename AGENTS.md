@@ -75,9 +75,8 @@ pnpm --dir packages/embed-chat build
 
 ## Publishing mindset (npm / CDN)
 
-- Root stays private; publish `@contextrocket/sdk` and `@contextrocket/embed-chat`
-  plus `@contextrocket/site-publisher` and `contextrocket` individually or via workspace filtered
-  publish. Future widgets belong in `embed-*` packages.
+- Follow the [npm release guide](README.md#npm-release) for package selection,
+  trusted publishing, recovery and registry verification.
 - Ship each package's declared artifacts. The browser packages publish `dist`;
   the CLI publishes `bin` and `lib`. npm includes the README, license and metadata.
 - Standalone browser artifacts can be published to the ContextRocket CDN at
