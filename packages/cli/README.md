@@ -11,7 +11,7 @@ report in your terminal. Probe requires neither sign-in nor an external AI tool.
 Try the CLI from your terminal.
 
 ```bash
-npx --yes contextrocket@next probe https://example.com
+npx --yes contextrocket probe https://example.com
 ```
 
 Checkpoints stream to stderr. The final report goes to stdout with facts, buyer
@@ -19,7 +19,6 @@ questions, site issues, and sources. If the connection drops while reading the
 report, the command retries the same Probe. Redirect stdout to save a plain-text
 report. Run `contextrocket probe --help` for language and display options.
 
-The `latest` tag provides MCP setup. The `next` tag includes terminal Probe.
 Live terminal Probe needs the platform guest Probe tools. While those tools
 roll out, use `--web` for a live browser Probe or `--demo` for an offline preview.
 
@@ -30,8 +29,8 @@ and locale you supply in the link. Open the link yourself to use Probe in your
 browser. This command makes no network requests and starts no browser.
 
 ```bash
-npx --yes contextrocket@next probe --web
-npx --yes contextrocket@next probe --web https://example.com --locale es
+npx --yes contextrocket probe --web
+npx --yes contextrocket probe --web https://example.com --locale es
 ```
 
 ### Preview offline
@@ -41,8 +40,8 @@ sample report in English. The reconnect demo interrupts the stream after the
 first checkpoint, then resumes the same Probe.
 
 ```bash
-npx --yes contextrocket@next probe --demo
-npx --yes contextrocket@next probe --demo=reconnect
+npx --yes contextrocket probe --demo
+npx --yes contextrocket probe --demo=reconnect
 ```
 
 ## MCP setup
@@ -67,7 +66,7 @@ sign in to ContextRocket the first time it connects.
 
 A tool that already has the server is left as it is. A different server with
 the same name is never replaced.
-The prerelease CLI checks that OAuth discovery advertises the exact MCP URL
+The CLI checks that OAuth discovery advertises the exact MCP URL
 before it changes your configuration. If verification fails, copy the URL again
 from **Connect via MCP**.
 

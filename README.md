@@ -25,11 +25,11 @@ organization machine token and is not exported from the browser SDK.
 Run a public website Probe from your terminal.
 
 ```bash
-npx --yes contextrocket@next probe https://example.com
+npx --yes contextrocket probe https://example.com
 ```
 
 For the browser option, run
-`npx --yes contextrocket@next probe --web https://example.com`.
+`npx --yes contextrocket probe --web https://example.com`.
 See the [CLI guide](packages/cli/README.md) for registry installation,
 offline previews, browser handoff, and Organization setup.
 
@@ -97,13 +97,13 @@ for a stable release. The root workspace is private.
 1. Bump `version` in the package manifest. Run `pnpm install --frozen-lockfile`
    and `pnpm verify`.
 2. From the repository root, confirm the exact version and inspect the archive.
-   This example uses the CLI and the `next` tag. `npm view` should return `E404`
+   This example uses the CLI and the `latest` tag. `npm view` should return `E404`
    for the unpublished version. If it returns a version, bump again. If it
    fails for any other reason, resolve that error first.
 
 ```bash
 npm_package_dir=packages/cli
-npm_tag=next
+npm_tag=latest
 npm_registry=https://registry.npmjs.org
 npm_name=$(node -p "require('./$npm_package_dir/package.json').name")
 npm_version=$(node -p "require('./$npm_package_dir/package.json').version")
