@@ -2,8 +2,8 @@ import { createRequire } from "node:module";
 import { EventSourceParserStream } from "eventsource-parser/stream";
 
 const { version } = createRequire(import.meta.url)("../package.json");
-const PROBE_ENDPOINT = "https://api.contextrocket.com/mcp";
-const PROTOCOL_VERSION = "2025-11-25";
+export const PROBE_ENDPOINT = "https://api.contextrocket.com/mcp";
+export const PROTOCOL_VERSION = "2025-11-25";
 const REQUEST_TIMEOUT_MS = 40_000;
 
 export class ProbeConnectionError extends Error {}

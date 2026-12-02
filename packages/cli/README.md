@@ -57,3 +57,19 @@ returned. Interrupted reads retry against the same Probe within the command.
 
 Redirected output is plain. For language and display options, run
 `contextrocket probe --help`.
+
+### Try the terminal flow offline
+
+```bash
+contextrocket probe --demo
+contextrocket probe --demo=reconnect
+```
+
+The demo streams a sample report from a local MCP fixture through the same
+CLI transport and renderer. It reads no website and needs no account or AI
+app. The reconnect demo interrupts a read after its first checkpoint. The CLI
+resumes using the same Probe receipt.
+
+From this checkout, install the workspace dependencies once with `pnpm install`
+and run `node packages/cli/bin/contextrocket.js probe --demo`. Add `--no-color`
+for plain output. The demo report is in English.

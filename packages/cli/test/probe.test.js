@@ -171,6 +171,24 @@ test("streams server checkpoints, resumes a dropped read and prints the final ci
   assert.doesNotMatch(output.stdout + output.stderr, new RegExp(RECEIPT));
 });
 
+test("the offline demo recovers from an interrupted MCP stream without contacting the live endpoint", { timeout: 8000 }, async () => {
+  const { output, io } = terminal((line) => {
+    if (line.includes("Resuming the same Probe")) assert.equal(output.stdout, "");
+  });
+  let liveCalls = 0;
+  const fetch = () => {
+    liveCalls += 1;
+    throw new Error("The offline demo tried the live transport.");
+  };
+
+  assert.equal(await main(["probe", "--demo=reconnect"], { fetch, io }), 0);
+  assert.equal(liveCalls, 0);
+  assert.match(output.stderr, /Offline demo[\s\S]*Reading sample pages · 2\/3[\s\S]*Resuming the same Probe[\s\S]*Reading sample pages · 3\/3/);
+  assert.match(output.stdout, /Probe report · Example Workshop \(sample\)/);
+  assert.match(output.stdout, /service — Bicycle repairs \[1\]/);
+  assert.match(output.stdout, /\[1\] https:\/\/example\.test\/services/);
+});
+
 test("an interrupted launch never retries start or calls get without a receipt", async () => {
   const calls = [];
   const { output, io } = terminal();
