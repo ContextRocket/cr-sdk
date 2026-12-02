@@ -41,9 +41,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: pnpm
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
       - name: Install npm CLI with trusted publishing support
-        run: npm install --global npm@11.5.1
+        run: npm install --global npm@11.21.3
       - run: pnpm install --frozen-lockfile
       - run: pnpm run verify
       - name: Publish selected package
