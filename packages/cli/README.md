@@ -8,11 +8,10 @@ Requires Node 18 or later.
 Run `contextrocket probe <public-url>` to read a public site and get a cited
 report in your terminal. Probe requires neither sign-in nor an external AI tool.
 
-From the SDK checkout:
+Try the CLI from your terminal.
 
 ```bash
-pnpm install
-node packages/cli/bin/contextrocket.js probe https://example.com
+npx --yes contextrocket@next probe https://example.com
 ```
 
 Checkpoints stream to stderr. The final report goes to stdout with facts, buyer
@@ -20,10 +19,9 @@ questions, site issues, and sources. If the connection drops while reading the
 report, the command retries the same Probe. Redirect stdout to save a plain-text
 report. Run `contextrocket probe --help` for language and display options.
 
-The published `latest` tag currently provides MCP setup. Use the prerelease
-`contextrocket@next` for the terminal Probe commands when that tag is
-available. A live Probe requires the platform API to serve the guest Probe
-tools. Use `--demo` or `--web` to try the CLI independently of that rollout.
+The `latest` tag provides MCP setup. The `next` tag includes terminal Probe.
+Live terminal Probe needs the platform guest Probe tools. While those tools
+roll out, use `--web` for a live browser Probe or `--demo` for an offline preview.
 
 ### Use the website
 
@@ -32,8 +30,8 @@ and locale you supply in the link. Open the link yourself to use Probe in your
 browser. This command makes no network requests and starts no browser.
 
 ```bash
-node packages/cli/bin/contextrocket.js probe --web
-node packages/cli/bin/contextrocket.js probe --web https://example.com --locale es
+npx --yes contextrocket@next probe --web
+npx --yes contextrocket@next probe --web https://example.com --locale es
 ```
 
 ### Preview offline
@@ -43,8 +41,8 @@ sample report in English. The reconnect demo interrupts the stream after the
 first checkpoint, then resumes the same Probe.
 
 ```bash
-node packages/cli/bin/contextrocket.js probe --demo
-node packages/cli/bin/contextrocket.js probe --demo=reconnect
+npx --yes contextrocket@next probe --demo
+npx --yes contextrocket@next probe --demo=reconnect
 ```
 
 ## MCP setup
@@ -69,6 +67,9 @@ sign in to ContextRocket the first time it connects.
 
 A tool that already has the server is left as it is. A different server with
 the same name is never replaced.
+The prerelease CLI checks that OAuth discovery advertises the exact MCP URL
+before it changes your configuration. If verification fails, copy the URL again
+from **Connect via MCP**.
 
 For Claude, ChatGPT and other apps, add the MCP URL as a custom connector.
 In the [Console](https://app.contextrocket.com/console), open your Organization

@@ -21,7 +21,9 @@ function machine({ tools = [] } = {}) {
     home,
     env: { PATH: bin },
     platform: "linux",
-    fetch: async (url) => ({ ok: url.endsWith("/kleos/mcp"), status: url.endsWith("/kleos/mcp") ? 200 : 404 }),
+    fetch: async (url) => url.endsWith("/kleos/mcp")
+      ? Response.json({ resource: KLEOS })
+      : new Response(null, { status: 404 }),
     io: { stdin: Object.assign(new PassThrough(), { isTTY: false }), stdout, stderr: stdout },
     runner: (command, args) => {
       calls.push([command, ...args]);
@@ -54,10 +56,18 @@ test("a Personal Brand handle and a pasted URL resolve to the same server", () =
   const url = serverUrl("mark", { person: true });
   assert.equal(url, "https://api.contextrocket.com/person/mark/mcp");
   assert.equal(setup(serverUrl(url)).name, "mark");
+  assert.equal(serverUrl(`${url}/`), url);
 });
 
 test("anything but a handle or an https MCP URL is refused", () => {
-  for (const target of ["../etc", "http://evil.example/company/x/mcp", "https://example.com/"]) {
+  for (const target of [
+    "../etc",
+    "http://example.com/company/x/mcp",
+    "https://example.com/",
+    "https://user:password@example.com/mcp",
+    "https://example.com/mcp?token=sample",
+    "https://example.com/mcp#fragment",
+  ]) {
     assert.throws(() => serverUrl(target));
   }
 });
@@ -124,6 +134,17 @@ test("a handle with no server changes nothing", async () => {
   assert.deepEqual(calls, []);
   assert.throws(() => readFileSync(join(home, ".cursor", "mcp.json")));
   assert.match(output(), /No ContextRocket MCP server/);
+});
+
+test("install leaves client configuration untouched when discovery identifies another Organization", async () => {
+  const { home, calls, context, output } = machine({ tools: ["claude"] });
+  mkdirSync(join(home, ".cursor"));
+  context.fetch = async () => Response.json({ resource: serverUrl("contextrocket") });
+
+  assert.equal(await main(["mcp", "kleos", "--yes"], context), 1);
+  assert.deepEqual(calls, []);
+  assert.throws(() => readFileSync(join(home, ".cursor", "mcp.json")));
+  assert.match(output(), /different MCP URL/);
 });
 
 test("without a terminal or --yes, nothing changes", async () => {

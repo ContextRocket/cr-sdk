@@ -34,15 +34,19 @@ const MANUAL = "Claude, ChatGPT and other apps: add the MCP URL as a custom conn
 const SIGN_IN = "Your tool asks you to sign in to ContextRocket the first time it connects.";
 
 export function serverUrl(target, { person = false } = {}) {
-  if (/^https?:\/\//.test(target)) {
+  if (/^https?:\/\//i.test(target)) {
     const url = new URL(target);
+    if (url.username || url.password || url.search || url.hash) {
+      throw new Error("Use an MCP URL without credentials, a query or a fragment.");
+    }
     const local = ["localhost", "127.0.0.1"].includes(url.hostname);
-    if (url.protocol !== "https:" && !local) throw new Error(`Use an https MCP URL: ${target}`);
-    if (!/\/mcp\/?$/.test(url.pathname)) throw new Error(`Not an MCP URL: ${target}`);
+    if (url.protocol !== "https:" && !local) throw new Error("Use an HTTPS MCP URL.");
+    if (!/\/mcp\/?$/.test(url.pathname)) throw new Error("Use a URL that ends in /mcp.");
+    if (url.pathname.endsWith("/")) url.pathname = url.pathname.slice(0, -1);
     return url.toString();
   }
   if (!/^[a-z0-9][a-z0-9_-]*$/i.test(target)) {
-    throw new Error(`Not an MCP URL or handle: ${target}`);
+    throw new Error("Use an Organization handle or an MCP URL.");
   }
   return `${API_ORIGIN}/${person ? "person" : "company"}/${target.toLowerCase()}/mcp`;
 }
@@ -93,10 +97,21 @@ async function confirm(question, io) {
 // missing handle answers 404, so a typo never reaches a tool's config.
 export async function serverExists(url, fetchImpl = globalThis.fetch) {
   const { origin, pathname } = new URL(url);
-  const response = await fetchImpl(`${origin}/.well-known/oauth-protected-resource${pathname}`);
-  if (response.ok) return true;
+  const response = await fetchImpl(`${origin}/.well-known/oauth-protected-resource${pathname}`, {
+    headers: { accept: "application/json" },
+    redirect: "error",
+    signal: AbortSignal.timeout(10_000),
+  });
   if (response.status === 404) return false;
-  throw new Error(`${origin} answered ${response.status}`);
+  if (!response.ok) throw new Error(`${origin} answered HTTP ${response.status}`);
+  let metadata;
+  try {
+    metadata = await response.json();
+  } catch {
+    throw new Error("OAuth discovery did not return JSON");
+  }
+  if (metadata?.resource !== url) throw new Error("OAuth discovery advertised a different MCP URL");
+  return true;
 }
 
 export async function install(url, options, context) {
@@ -107,7 +122,7 @@ export async function install(url, options, context) {
   try {
     exists = await serverExists(url, context.fetch);
   } catch (error) {
-    io.stderr.write(`Can't reach ContextRocket: ${error.cause?.code ?? error.message}. Check your connection and try again.\n`);
+    io.stderr.write(`Can't verify the MCP URL. ${error.cause?.code ?? error.message}. Copy the exact URL from Connect via MCP and try again.\n`);
     return 1;
   }
   if (!exists) {

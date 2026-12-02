@@ -22,15 +22,14 @@ organization machine token and is not exported from the browser SDK.
 
 ## Website Probe in the CLI
 
-Run Probe on a public site from this checkout:
+Run a public website Probe from your terminal.
 
 ```bash
-pnpm install
-node packages/cli/bin/contextrocket.js probe https://example.com
+npx --yes contextrocket@next probe https://example.com
 ```
 
 For the browser option, run
-`node packages/cli/bin/contextrocket.js probe --web https://example.com`.
+`npx --yes contextrocket@next probe --web https://example.com`.
 See the [CLI guide](packages/cli/README.md) for registry installation,
 offline previews, browser handoff, and Organization setup.
 
