@@ -42,6 +42,27 @@ namespace ContextRocketSearch {
       noResults: "Keine Ergebnisse",
       unavailable: "Suche nicht verfügbar",
     },
+    fr: {
+      label: "Rechercher sur ce site",
+      placeholder: "Rechercher sur ce site",
+      searching: "Recherche en cours…",
+      noResults: "Aucun résultat",
+      unavailable: "Recherche indisponible",
+    },
+    it: {
+      label: "Cerca in questo sito",
+      placeholder: "Cerca in questo sito",
+      searching: "Ricerca in corso…",
+      noResults: "Nessun risultato",
+      unavailable: "Ricerca non disponibile",
+    },
+    nl: {
+      label: "Zoek op deze site",
+      placeholder: "Zoek op deze site",
+      searching: "Zoeken…",
+      noResults: "Geen resultaten",
+      unavailable: "Zoeken niet beschikbaar",
+    },
   };
 
   const STYLE = `

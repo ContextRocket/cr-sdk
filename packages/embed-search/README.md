@@ -26,8 +26,10 @@ search and refuses a result URL outside the current page origin.
 
 The control is an accessible combobox with ArrowUp/ArrowDown, Enter and Escape
 support. Touch and pointer users can open a result directly. Text is inserted
-as text, never interpreted as markup. English, Spanish and German labels follow
-the configured `lang` attribute or the page language.
+as text, never interpreted as markup. English, Spanish, German, French, Italian
+and Dutch labels follow the widget's `lang` attribute, then the page language.
+The fixture lets you change both to check label, progress, no-results and
+unavailable states in each language.
 
 The standalone browser artifact is built at `dist/search.js` and staged for
 versioned CDN publishing at

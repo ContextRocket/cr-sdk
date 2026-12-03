@@ -35,6 +35,27 @@
       <header>
         <h1>Search this site</h1>
         <p>Try a result, a query with no results, or an unavailable response.</p>
+        <p>
+          <label for="page-language">Page language</label>
+          <select id="page-language">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+            <option value="it">Italiano</option>
+            <option value="nl">Nederlands</option>
+          </select>
+          <label for="host-language">Widget language</label>
+          <select id="host-language">
+            <option value="">Use page language</option>
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+            <option value="fr">Français</option>
+            <option value="it">Italiano</option>
+            <option value="nl">Nederlands</option>
+          </select>
+        </p>
       </header>
       <nav aria-label="Search response preview">
         <button type="button" data-query="context">Results</button>
@@ -50,10 +71,28 @@
     </main>
     <script src="/search.js" defer></script>
     <script>
+      const searchHost = document.querySelector("[data-contextrocket-search]");
+      const fixtureParameters = new URLSearchParams(window.location.search);
+      const pageLanguage = fixtureParameters.get("pageLang") || "en";
+      const widgetLanguage = fixtureParameters.get("widgetLang") || "";
+      document.documentElement.lang = pageLanguage;
+      const pageLanguageSelect = document.querySelector("#page-language");
+      const hostLanguageSelect = document.querySelector("#host-language");
+      pageLanguageSelect.value = pageLanguage;
+      hostLanguageSelect.value = widgetLanguage;
+      if (widgetLanguage) searchHost?.setAttribute("lang", widgetLanguage);
+      function reloadForLanguage() {
+        const parameters = new URLSearchParams({ pageLang: pageLanguageSelect.value });
+        if (hostLanguageSelect.value) {
+          parameters.set("widgetLang", hostLanguageSelect.value);
+        }
+        window.location.search = parameters.toString();
+      }
+      pageLanguageSelect.addEventListener("change", reloadForLanguage);
+      hostLanguageSelect.addEventListener("change", reloadForLanguage);
       document.querySelectorAll("[data-query]").forEach((button) => {
         button.addEventListener("click", () => {
-          const input = document.querySelector("[data-contextrocket-search]")
-            ?.shadowRoot?.querySelector("input");
+          const input = searchHost?.shadowRoot?.querySelector("input");
           if (!input) return;
           input.value = button.getAttribute("data-query") || "";
           input.dispatchEvent(new Event("input", { bubbles: true }));
