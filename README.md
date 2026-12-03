@@ -14,6 +14,7 @@ policy.
 | `packages/cli` | `contextrocket` | Run Website Probe and connect AI tools over MCP |
 | `packages/sdk` | `@contextrocket/sdk` | A2A wire client + `createCRClient`, typed JSON Render responses, contact forms, credentials, and config |
 | `packages/embed-chat` | `@contextrocket/embed-chat` | Standalone chat widget IIFE (`dist/widget.js`) |
+| `packages/embed-search` | `@contextrocket/embed-search` | Standalone accessible search suggestions IIFE (`dist/search.js`) |
 | `packages/site-publisher` | `@contextrocket/site-publisher` | Node-only static CDN publishing API + TypeScript CLI |
 
 Future widgets land as `packages/embed-<name>` siblings.
@@ -53,6 +54,7 @@ inspect the exact package that the release workflow publishes:
 ```bash
 cd packages/sdk && pnpm pack --out /tmp/contextrocket-sdk-%v.tgz
 cd ../embed-chat && pnpm pack --out /tmp/contextrocket-embed-chat-%v.tgz
+cd ../embed-search && pnpm pack --out /tmp/contextrocket-embed-search-%v.tgz
 ```
 
 For a local application prototype that imports the TypeScript SDK, use local
@@ -90,6 +92,7 @@ for a stable release. The root workspace is private.
 | `cli` | `packages/cli` | `contextrocket` |
 | `sdk` | `packages/sdk` | `@contextrocket/sdk` |
 | `embed-chat` | `packages/embed-chat` | `@contextrocket/embed-chat` |
+| `embed-search` | `packages/embed-search` | `@contextrocket/embed-search` |
 | `site-publisher` | `packages/site-publisher` | `@contextrocket/site-publisher` |
 
 ### Prepare and publish
@@ -246,6 +249,13 @@ available at:
 
 ```text
 https://contextrocket.cdn.contextrocket.com/embeds/site-behaviors/v0.1.1/site-behaviors.browser.js
+```
+
+The first website-search browser artifact is pinned to version `0.1.0` and is
+not published yet. Its release path will be:
+
+```text
+https://contextrocket.cdn.contextrocket.com/embeds/search/v0.1.0/search.js
 ```
 
 SDK `0.1.2` adds `mapCustomContactAnswers` to the contact-form bridge. Its

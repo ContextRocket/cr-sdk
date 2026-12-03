@@ -19,6 +19,7 @@ source in-tree.
 | `packages/cli` | `contextrocket` | Public CLI for Website Probe and MCP setup. See [CLI README](packages/cli/README.md) for commands. |
 | `packages/sdk` | `@contextrocket/sdk` | Typed browser SDK: A2A client, `createCRClient`, credentials, config |
 | `packages/embed-chat` | `@contextrocket/embed-chat` | Standalone chat widget IIFE → `dist/widget.js` |
+| `packages/embed-search` | `@contextrocket/embed-search` | Standalone website search IIFE → `dist/search.js` |
 | `packages/site-publisher` | `@contextrocket/site-publisher` | Node-only static-site CDN publisher + `contextrocket-site-publish` command |
 
 Root `package.json` is **private**. Publishable units are the packages under
@@ -80,9 +81,10 @@ pnpm --dir packages/embed-chat build
 - Ship each package's declared artifacts. The browser packages publish `dist`;
   the CLI publishes `bin` and `lib`. npm includes the README, license and metadata.
 - Standalone browser artifacts can be published to the ContextRocket CDN at
-  versioned paths under `/embeds/`. `pnpm prepare:cdn` stages only the chat and
-  contact-form browser files, each in a separate prefix directory. Publish with
-  the ContextRocket operator CLI; never overwrite a released version path.
+  versioned paths under `/embeds/`. `pnpm prepare:cdn` stages the chat,
+  search, contact-form, and site-behaviors browser files, each in a separate
+  prefix directory. Publish with the ContextRocket operator CLI; never
+  overwrite a released version path.
 - Standalone starters use checked-in browser artifacts for normal builds. Use
   `file:` dependencies for local application development with a sibling `cr-sdk` checkout.
 

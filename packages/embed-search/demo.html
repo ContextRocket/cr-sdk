@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Website search embed preview</title>
+    <style>
+      body {
+        max-width: 46rem;
+        margin: 3rem auto;
+        padding: 0 1rem;
+        color: #0e0f13;
+        font: 1rem/1.5 system-ui, sans-serif;
+      }
+      main { display: grid; gap: 1.5rem; }
+      .search-preview {
+        --cr-search-border: #bfc1c8;
+        --cr-search-focus: #ff2b67;
+        --cr-search-radius: 0.5rem;
+      }
+      nav { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+      nav button {
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #bfc1c8;
+        border-radius: 0.4rem;
+        background: white;
+        color: inherit;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Search this site</h1>
+        <p>Try a result, a query with no results, or an unavailable response.</p>
+      </header>
+      <nav aria-label="Search response preview">
+        <button type="button" data-query="context">Results</button>
+        <button type="button" data-query="zzzz">No results</button>
+        <button type="button" data-query="unavailable">Unavailable</button>
+      </nav>
+      <div
+        class="search-preview"
+        data-contextrocket-search
+        data-contextrocket-api-base="http://localhost:3107"
+        data-contextrocket-api-key="fixture-key"
+      ></div>
+    </main>
+    <script src="/search.js" defer></script>
+    <script>
+      document.querySelectorAll("[data-query]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const input = document.querySelector("[data-contextrocket-search]")
+            ?.shadowRoot?.querySelector("input");
+          if (!input) return;
+          input.value = button.getAttribute("data-query") || "";
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      });
+    </script>
+  </body>
+</html>

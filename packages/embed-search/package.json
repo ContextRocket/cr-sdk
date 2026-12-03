@@ -1,0 +1,43 @@
+{
+  "name": "@contextrocket/embed-search",
+  "version": "0.1.0",
+  "browserArtifactVersion": "0.1.0",
+  "description": "Standalone accessible website search suggestions for ContextRocket.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ContextRocket/cr-sdk.git",
+    "directory": "packages/embed-search"
+  },
+  "homepage": "https://github.com/ContextRocket/cr-sdk/tree/main/packages/embed-search#readme",
+  "bugs": {
+    "url": "https://github.com/ContextRocket/cr-sdk/issues"
+  },
+  "keywords": [
+    "contextrocket",
+    "website-search",
+    "typeahead",
+    "search-widget"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "pnpm run build",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "verify": "pnpm run typecheck && pnpm run build && node -e \"const{statSync}=require('node:fs');const p='dist/search.js';const s=statSync(p);if(s.size<1000){console.error('search.js too small: '+s.size+' bytes');process.exit(1)}console.log('OK '+p+' ('+s.size+' bytes)')\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.10",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "author": "ContextRocket"
+}

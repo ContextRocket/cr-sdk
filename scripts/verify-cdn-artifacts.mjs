@@ -19,6 +19,12 @@ const artifacts = [
     filename: "widget.js",
   },
   {
+    packageJson: "packages/embed-search/package.json",
+    output: "packages/embed-search/dist/search.js",
+    prefix: "search",
+    filename: "search.js",
+  },
+  {
     packageJson: "packages/sdk/package.json",
     output: "packages/sdk/dist/contact-form.browser.js",
     prefix: "contact-form",
