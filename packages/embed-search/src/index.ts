@@ -63,6 +63,13 @@ namespace ContextRocketSearch {
       noResults: "Geen resultaten",
       unavailable: "Zoeken niet beschikbaar",
     },
+    pt: {
+      label: "Pesquisar neste site",
+      placeholder: "Pesquisar neste site",
+      searching: "A pesquisar…",
+      noResults: "Sem resultados",
+      unavailable: "Pesquisa indisponível",
+    },
   };
 
   const STYLE = `

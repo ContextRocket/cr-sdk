@@ -26,8 +26,10 @@ search and refuses a result URL outside the current page origin.
 
 The control is an accessible combobox with ArrowUp/ArrowDown, Enter and Escape
 support. Touch and pointer users can open a result directly. Text is inserted
-as text, never interpreted as markup. English, Spanish, German, French, Italian
-and Dutch labels follow the widget's `lang` attribute, then the page language.
+as text, never interpreted as markup. English, Spanish, German, French, Italian,
+Dutch and European Portuguese labels follow the widget's `lang` attribute,
+then the page language. Language tags such as `pt-PT` use their base language
+for widget labels.
 The fixture lets you change both to check label, progress, no-results and
 unavailable states in each language.
 
