@@ -91,8 +91,8 @@ export async function openProbeDemo(scenario) {
       return;
     }
 
-    const start = params?.name === "start_website_probe" && params.arguments?.url === SITE && !started;
-    const read = params?.name === "get_website_probe" && started && params.arguments?.receipt === RECEIPT;
+    const start = params?.name === "start_probe" && params.arguments?.url === SITE && !started;
+    const read = params?.name === "get_probe" && started && params.arguments?.receipt === RECEIPT;
     if (method !== "tools/call" || (!start && !read)) {
       response.writeHead(400).end();
       return;

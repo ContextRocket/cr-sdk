@@ -70,7 +70,7 @@ function probeArgs(argv) {
 async function readProbe(client, receipt, output) {
   for (let attempts = 0; ; attempts += 1) {
     try {
-      return await client.callTool("get_website_probe", { receipt, wait_seconds: READ_WAIT_SECONDS }, output.notification);
+      return await client.callTool("get_probe", { receipt, wait_seconds: READ_WAIT_SECONDS }, output.notification);
     } catch (error) {
       if (!(error instanceof ProbeConnectionError) || attempts >= MAX_READ_RETRIES) throw error;
       output.retry();
@@ -115,7 +115,7 @@ export async function runProbe(argv, { io, env = {}, fetch = globalThis.fetch })
     await client.connect();
     let result;
     try {
-      result = await client.callTool("start_website_probe", args, output.notification);
+      result = await client.callTool("start_probe", args, output.notification);
     } catch (error) {
       if (error instanceof ProbeConnectionError) throw new Error("The Probe launch could not be confirmed.");
       throw error;

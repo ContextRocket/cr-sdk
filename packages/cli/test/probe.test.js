@@ -63,7 +63,7 @@ test("streams server checkpoints, resumes a dropped read and prints the final ci
     }
 
     res.writeHead(200, { "content-type": "text/event-stream; charset=utf-8" });
-    if (params.name === "start_website_probe") {
+    if (params.name === "start_probe") {
       res.end(event(reply(id, "pending", { terminal: false, progress: { stage: "checking_site", percent: 0 } })));
       return;
     }
@@ -138,7 +138,7 @@ test("streams server checkpoints, resumes a dropped read and prints the final ci
 
   const calls = requests.filter(({ message }) => message.method === "tools/call");
   assert.deepEqual(calls.map(({ message }) => message.params.name), [
-    "start_website_probe", "get_website_probe", "get_website_probe", "get_website_probe",
+    "start_probe", "get_probe", "get_probe", "get_probe",
   ]);
   assert.deepEqual(calls[0].message.params.arguments, { url: SITE, locale: "de" });
   for (const { message, headers } of calls) {
@@ -226,7 +226,7 @@ test("an interrupted launch never retries start or calls get without a receipt",
     return new Response(": stream ended\n\n", { headers: { "content-type": "text/event-stream" } });
   };
   assert.equal(await main(["probe", SITE, "--no-color"], { fetch, io }), 1);
-  assert.deepEqual(calls, ["initialize", "notifications/initialized", "start_website_probe"]);
+  assert.deepEqual(calls, ["initialize", "notifications/initialized", "start_probe"]);
   assert.match(output.stderr, /The Probe launch could not be confirmed/);
   assert.equal(output.stdout, "");
 });
