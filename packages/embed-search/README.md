@@ -28,8 +28,10 @@ The control is an accessible combobox with ArrowUp/ArrowDown, Enter and Escape
 support. Touch and pointer users can open a result directly. Text is inserted
 as text, never interpreted as markup. English, Spanish, German, French, Italian,
 Dutch and European Portuguese labels follow the widget's `lang` attribute,
-then the page language. Language tags such as `pt-PT` use their base language
-for widget labels.
+then the page language. Regional BCP 47 tags first use an exact label override,
+then the base-language labels, then English. For example, `pt-PT` currently
+uses the `pt` labels; add a `pt-PT` entry in the widget copy map only when its
+wording needs to differ.
 The fixture lets you change both to check label, progress, no-results and
 unavailable states in each language.
 

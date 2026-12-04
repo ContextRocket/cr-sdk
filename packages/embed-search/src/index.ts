@@ -156,12 +156,18 @@ namespace ContextRocketSearch {
   let nextId = 0;
 
   function copyFor(host: HTMLElement): Copy {
-    const requested = host.getAttribute("lang")?.toLowerCase().split("-")[0];
-    const pageLanguage = document.documentElement.lang
-      .toLowerCase()
-      .split("-")[0];
+    const requested = host.getAttribute("lang")?.trim();
+    const pageLanguage = document.documentElement.lang.trim();
     const language = requested || pageLanguage;
-    return COPY[language] ?? COPY.en;
+    let canonical: string | undefined;
+    try {
+      canonical = Intl.getCanonicalLocales(language)[0];
+    } catch {
+      canonical = undefined;
+    }
+    if (!canonical) return COPY.en;
+    const baseLanguage = canonical.split("-")[0].toLowerCase();
+    return COPY[canonical] ?? COPY[baseLanguage] ?? COPY.en;
   }
 
   function boundedText(value: unknown, maximum: number): value is string {
