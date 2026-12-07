@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ContextRocket/cr-sdk.git",
+    "url": "git+https://github.com/ContextRocket/cr-sdk.git",
     "directory": "packages/cli"
   },
   "homepage": "https://contextrocket.com",
@@ -28,7 +28,7 @@
     "access": "public"
   },
   "bin": {
-    "contextrocket": "./bin/contextrocket.js"
+    "contextrocket": "bin/contextrocket.js"
   },
   "files": [
     "bin",
